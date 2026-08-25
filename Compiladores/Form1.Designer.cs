@@ -1,4 +1,6 @@
-﻿namespace Compiladores
+﻿using System;
+
+namespace Compiladores
 {
     partial class Form1
     {
@@ -16,6 +18,7 @@
             if (disposing && (components != null))
             {
                 components.Dispose();
+                Console.WriteLine("Hola a todos");
                 //Hola
             }
             base.Dispose(disposing);

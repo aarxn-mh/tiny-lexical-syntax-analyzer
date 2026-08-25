@@ -15,7 +15,7 @@ namespace Compiladores
         public Form1()
         {
             InitializeComponent();
-            Console.WriteLine("Hola");
+            Console.WriteLine("Hola jejej");
         }
 
         private void Form1_Load(object sender, EventArgs e)
