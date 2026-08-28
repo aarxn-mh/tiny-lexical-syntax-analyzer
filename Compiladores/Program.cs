@@ -17,7 +17,6 @@ namespace Compiladores
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new Form1());
-            Console.WriteLine("Hola a todoos");
         }
     }
 }
