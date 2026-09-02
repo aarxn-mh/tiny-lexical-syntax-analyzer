@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static System.Net.Mime.MediaTypeNames;
@@ -32,15 +33,19 @@ namespace Compiladores
         private void button1_Click(object sender, EventArgs e)
         {
             string expRegular = txtExpresionRegular.Text;
+
+            // Eliminamos los espacios en blanco si es que llega a tener la ER
+            expRegular = Regex.Replace(expRegular, @"\s+", "");
+
             if (string.IsNullOrEmpty(expRegular))
             {
-                MessageBox.Show("No debe haber Cadena Vacia");
+                MessageBox.Show("No debe haber cadena vacia", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             else
             {
-                var convertir = new ConversioPosfija();
-                string postfix = convertir.infijaPosfija(expRegular);
-                txtPosfija.Text = postfix; 
+                ConversionPosfija conversion = new ConversionPosfija();
+                string posfija = conversion.procesarExpRegular(expRegular);
+                txtPosfija.Text = posfija; 
             }
 
         }
