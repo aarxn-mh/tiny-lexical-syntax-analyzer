@@ -124,8 +124,8 @@ namespace Compiladores
                     return 0;
             }
 
-            // Descomentar para los operadores explicitos
-            /*switch (operador)
+            //Operadores
+            switch(operador)
             {
                 case '*':
                 case '+':
@@ -137,26 +137,106 @@ namespace Compiladores
                     return 1; // Alternativa
                 default:
                     return 0;
-            }*/
+            }
         }
 
         private string intervaloDeCaracteres(string expReg)
         {
-            return expReg;
+            StringBuilder resultado = new StringBuilder();
+            int i = 0;
 
+            while (i < expReg.Length)
+            {
+                char actual = expReg[i];
+
+                if (actual == '[')
+                {
+                    int cierre = expReg.IndexOf(']', i);
+                    if (cierre == -1)
+                    {
+                        // Corchete sin cerrar
+                        resultado.Append(actual);
+                        i++;
+                        continue;
+                    }
+
+                    string contenido = expReg.Substring(i + 1, cierre - i - 1);
+                    string expandido = expandirIntervalo(contenido);
+                    resultado.Append('(');
+                    resultado.Append(expandido);
+                    resultado.Append(')');
+
+                    i = cierre + 1;
+                }
+                else
+                {
+                    resultado.Append(actual);
+                    i++;
+                }
+            }
+
+            return resultado.ToString();
+        }
+
+        private string expandirIntervalo(string contenido)
+        {
+            List<char> caracteres = new List<char>();
+            int j = 0;
+
+            while (j < contenido.Length)
+            {
+                // Detecta rango
+                if (j + 2 < contenido.Length && contenido[j + 1] == '-')
+                {
+                    char inicio = contenido[j];
+                    char fin = contenido[j + 2];
+
+                    for (char c = inicio; c <= fin; c++)
+                    {
+                        caracteres.Add(c);
+                    }
+
+                    j += 3;
+                }
+                else
+                {
+                    caracteres.Add(contenido[j]);
+                    j++;
+                }
+            }
+
+            return string.Join("|", caracteres);
         }
         private string operadoresManeraExplicita(string expReg)
         {
-            // Aqui dentro se utiliza el metodo de agregarConcatenacion() "&"
-            // Podemos quitarlo si no se ocupa mucho codigo dentro de el
-            return expReg;
+            return agregarConcatenacion(expReg);
         }
 
         private string agregarConcatenacion(string expReg)
         {
-            return expReg;
-        }
+            StringBuilder resultado = new StringBuilder();
 
+            for (int i = 0; i < expReg.Length; i++)
+            {
+                char actual = expReg[i];
+                resultado.Append(actual);
+
+                if (i + 1 < expReg.Length)
+                {
+                    char siguiente = expReg[i + 1];
+
+                    bool actualPuedeTerminar = char.IsLetterOrDigit(actual) || actual == ')' || actual == '*' || actual == '+' || actual == '?';
+                    bool siguientePuedeEmpezar = char.IsLetterOrDigit(siguiente) || siguiente == '(';
+
+                    if (actualPuedeTerminar && siguientePuedeEmpezar)
+                    {
+                        resultado.Append('&');
+                    }
+                }
+            }
+
+            return resultado.ToString();
+        }
 
     }
 }

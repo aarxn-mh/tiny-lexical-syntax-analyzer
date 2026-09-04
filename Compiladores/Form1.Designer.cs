@@ -34,11 +34,11 @@ namespace Compiladores
         {
             this.textBox1 = new System.Windows.Forms.TextBox();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
-            this.label1 = new System.Windows.Forms.Label();
-            this.txtExpresionRegular = new System.Windows.Forms.TextBox();
-            this.btnConvertir = new System.Windows.Forms.Button();
-            this.label2 = new System.Windows.Forms.Label();
             this.txtPosfija = new System.Windows.Forms.TextBox();
+            this.label2 = new System.Windows.Forms.Label();
+            this.btnConvertir = new System.Windows.Forms.Button();
+            this.txtExpresionRegular = new System.Windows.Forms.TextBox();
+            this.label1 = new System.Windows.Forms.Label();
             this.groupBox1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -75,22 +75,25 @@ namespace Compiladores
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Analisis Lexico";
             // 
-            // label1
+            // txtPosfija
             // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(6, 59);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(188, 25);
-            this.label1.TabIndex = 0;
-            this.label1.Text = "Expresión regular:";
+            this.txtPosfija.BackColor = System.Drawing.SystemColors.ButtonHighlight;
+            this.txtPosfija.Location = new System.Drawing.Point(150, 247);
+            this.txtPosfija.Multiline = true;
+            this.txtPosfija.Name = "txtPosfija";
+            this.txtPosfija.ReadOnly = true;
+            this.txtPosfija.Size = new System.Drawing.Size(388, 46);
+            this.txtPosfija.TabIndex = 4;
             // 
-            // txtExpresionRegular
+            // label2
             // 
-            this.txtExpresionRegular.Location = new System.Drawing.Point(150, 98);
-            this.txtExpresionRegular.Multiline = true;
-            this.txtExpresionRegular.Name = "txtExpresionRegular";
-            this.txtExpresionRegular.Size = new System.Drawing.Size(388, 51);
-            this.txtExpresionRegular.TabIndex = 1;
+            this.label2.AutoSize = true;
+            this.label2.Location = new System.Drawing.Point(6, 216);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(84, 25);
+            this.label2.TabIndex = 3;
+            this.label2.Text = "Posfija:";
+            this.label2.Click += new System.EventHandler(this.label2_Click);
             // 
             // btnConvertir
             // 
@@ -103,28 +106,26 @@ namespace Compiladores
             this.btnConvertir.UseVisualStyleBackColor = true;
             this.btnConvertir.Click += new System.EventHandler(this.button1_Click);
             // 
-            // label2
+            // txtExpresionRegular
             // 
-            this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(6, 216);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(84, 25);
-            this.label2.TabIndex = 3;
-            this.label2.Text = "Posfija:";
-            this.label2.Click += new System.EventHandler(this.label2_Click);
+            this.txtExpresionRegular.Location = new System.Drawing.Point(150, 98);
+            this.txtExpresionRegular.Multiline = true;
+            this.txtExpresionRegular.Name = "txtExpresionRegular";
+            this.txtExpresionRegular.Size = new System.Drawing.Size(388, 51);
+            this.txtExpresionRegular.TabIndex = 1;
             // 
-            // txtPosfija
+            // label1
             // 
-            this.txtPosfija.BackColor = System.Drawing.SystemColors.ButtonHighlight;
-            this.txtPosfija.Location = new System.Drawing.Point(150, 247);
-            this.txtPosfija.Multiline = true;
-            this.txtPosfija.Name = "txtPosfija";
-            this.txtPosfija.ReadOnly = true;
-            this.txtPosfija.Size = new System.Drawing.Size(388, 46);
-            this.txtPosfija.TabIndex = 4;
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(6, 59);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(188, 25);
+            this.label1.TabIndex = 0;
+            this.label1.Text = "Expresión regular:";
             // 
             // Form1
             // 
+            this.AcceptButton = this.btnConvertir;
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ControlLightLight;
@@ -138,7 +139,6 @@ namespace Compiladores
             this.groupBox1.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
-            this.AcceptButton = btnConvertir;
 
         }
 
