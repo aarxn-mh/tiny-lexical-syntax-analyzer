@@ -111,19 +111,6 @@ namespace Compiladores
 
         private int prioridad(char operador)
         {
-            // Para las operaciones aritmeticas (por lo pronto)
-            switch (operador)
-            {
-                case '*':
-                case '/':
-                    return 2; // Multiplicaion y division
-                case '+':
-                case '-':
-                    return 1; // Suma y resta
-                default:
-                    return 0;
-            }
-
             //Operadores
             switch(operador)
             {
@@ -209,11 +196,6 @@ namespace Compiladores
         }
         private string operadoresManeraExplicita(string expReg)
         {
-            return agregarConcatenacion(expReg);
-        }
-
-        private string agregarConcatenacion(string expReg)
-        {
             StringBuilder resultado = new StringBuilder();
 
             for (int i = 0; i < expReg.Length; i++)
@@ -237,6 +219,5 @@ namespace Compiladores
 
             return resultado.ToString();
         }
-
     }
 }
