@@ -15,9 +15,7 @@ namespace Compiladores
         public string procesarExpRegular(string entrada) // Metodo principal que hace la conversion paso a paso 
         {
             string paso1 = intervaloDeCaracteres(entrada);
-
             string paso2 = operadoresManeraExplicita(paso1);
-
             string posfija = algoritmoInfijaAPosfija(paso2);
 
             return posfija;

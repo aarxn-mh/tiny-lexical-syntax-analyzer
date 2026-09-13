@@ -22,12 +22,20 @@ namespace Compiladores
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            dataGridView1.Columns.Clear();
 
-        }
+            dataGridView1.Columns.Add("Edo", "Edo");
+            dataGridView1.Columns.Add("", "");
+            dataGridView1.Columns.Add("", "");
+            dataGridView1.Columns.Add("", "");
 
-        private void textBox1_TextChanged(object sender, EventArgs e)
-        {
-            
+            dataGridView1.Rows.Add("0");
+            dataGridView1.Rows.Add("1");
+            dataGridView1.Rows.Add("2");
+            dataGridView1.Rows.Add(":");
+            dataGridView1.Rows.Add("n");
+
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         }
 
         private void button1_Click(object sender, EventArgs e)
