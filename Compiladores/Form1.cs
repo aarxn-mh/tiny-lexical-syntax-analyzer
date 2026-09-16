@@ -62,5 +62,60 @@ namespace Compiladores
         {
 
         }
+
+        private void button1_Click_1(object sender, EventArgs e)
+        {
+            ConstruccionAFN construccion = new ConstruccionAFN();
+            construccion.ConstruirDesdePosfija(txtPosfija.Text);
+            llenarTablaTransiciones(construccion);
+        }
+
+        private void llenarTablaTransiciones(ConstruccionAFN construccion)
+        {
+            dataGridView1.Columns.Clear();
+            dataGridView1.Rows.Clear();
+
+            List<char> alfabeto = construccion.Transiciones
+                .Where(t => t.Simbolo != 'ε')
+                .Select(t => t.Simbolo)
+                .Distinct()
+                .ToList();
+
+            dataGridView1.Columns.Add("Edo", "Edo");
+            foreach (char simbolo in alfabeto)
+            {
+                dataGridView1.Columns.Add(simbolo.ToString(), simbolo.ToString());
+            }
+            dataGridView1.Columns.Add("epsilon", "ε");
+
+            for (int estado = 0; estado < construccion.NumeroDeEstados(); estado++)
+            {
+                List<string> fila = new List<string> { estado.ToString() };
+
+                foreach (char simbolo in alfabeto)
+                {
+                    fila.Add(celdaTransiciones(construccion, estado, simbolo));
+                }
+
+                fila.Add(celdaTransiciones(construccion, estado, 'ε'));
+
+                dataGridView1.Rows.Add(fila.ToArray());
+            }
+        }
+
+        private string celdaTransiciones(ConstruccionAFN construccion, int estado, char simbolo)
+        {
+            var destinos = construccion.Transiciones
+                .Where(t => t.Origen == estado && t.Simbolo == simbolo)
+                .Select(t => t.Destino.ToString())
+                .ToList();
+
+            if (destinos.Count == 0)
+            {
+                return "∅";
+            }
+
+            return "{" + string.Join(",", destinos) + "}";
+        }
     }
 }
