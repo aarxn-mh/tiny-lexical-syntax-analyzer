@@ -117,5 +117,15 @@ namespace Compiladores
 
             return "{" + string.Join(",", destinos) + "}";
         }
+
+        private void label3_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void epTrans_TextChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 }

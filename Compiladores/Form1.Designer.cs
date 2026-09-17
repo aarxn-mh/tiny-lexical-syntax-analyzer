@@ -35,6 +35,7 @@ namespace Compiladores
             this.btnConvertir = new System.Windows.Forms.Button();
             this.txtExpresionRegular = new System.Windows.Forms.TextBox();
             this.label1 = new System.Windows.Forms.Label();
+            this.epTrans = new System.Windows.Forms.TextBox();
             this.groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
@@ -58,6 +59,7 @@ namespace Compiladores
             // groupBox1
             // 
             this.groupBox1.BackColor = System.Drawing.SystemColors.ControlLightLight;
+            this.groupBox1.Controls.Add(this.epTrans);
             this.groupBox1.Controls.Add(this.dataGridView1);
             this.groupBox1.Controls.Add(this.label3);
             this.groupBox1.Controls.Add(this.construirAFN);
@@ -67,7 +69,7 @@ namespace Compiladores
             this.groupBox1.Controls.Add(this.txtExpresionRegular);
             this.groupBox1.Controls.Add(this.label1);
             this.groupBox1.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.groupBox1.Location = new System.Drawing.Point(38, 126);
+            this.groupBox1.Location = new System.Drawing.Point(179, 119);
             this.groupBox1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.groupBox1.Name = "groupBox1";
             this.groupBox1.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
@@ -93,15 +95,16 @@ namespace Compiladores
             // 
             this.label3.AutoSize = true;
             this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label3.Location = new System.Drawing.Point(267, 359);
+            this.label3.Location = new System.Drawing.Point(17, 377);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(163, 25);
+            this.label3.Size = new System.Drawing.Size(169, 25);
             this.label3.TabIndex = 6;
-            this.label3.Text = "# transiciones ε";
+            this.label3.Text = "# transiciones ε:";
+            this.label3.Click += new System.EventHandler(this.label3_Click);
             // 
             // construirAFN
             // 
-            this.construirAFN.Location = new System.Drawing.Point(22, 348);
+            this.construirAFN.Location = new System.Drawing.Point(121, 303);
             this.construirAFN.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.construirAFN.Name = "construirAFN";
             this.construirAFN.Size = new System.Drawing.Size(179, 48);
@@ -114,7 +117,7 @@ namespace Compiladores
             // txtPosfija
             // 
             this.txtPosfija.BackColor = System.Drawing.SystemColors.ButtonHighlight;
-            this.txtPosfija.Location = new System.Drawing.Point(22, 256);
+            this.txtPosfija.Location = new System.Drawing.Point(23, 242);
             this.txtPosfija.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.txtPosfija.Multiline = true;
             this.txtPosfija.Name = "txtPosfija";
@@ -125,7 +128,7 @@ namespace Compiladores
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(18, 216);
+            this.label2.Location = new System.Drawing.Point(18, 215);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(84, 25);
             this.label2.TabIndex = 3;
@@ -134,7 +137,7 @@ namespace Compiladores
             // 
             // btnConvertir
             // 
-            this.btnConvertir.Location = new System.Drawing.Point(170, 166);
+            this.btnConvertir.Location = new System.Drawing.Point(121, 168);
             this.btnConvertir.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnConvertir.Name = "btnConvertir";
             this.btnConvertir.Size = new System.Drawing.Size(241, 48);
@@ -162,6 +165,15 @@ namespace Compiladores
             this.label1.TabIndex = 0;
             this.label1.Text = "Expresión regular:";
             // 
+            // epTrans
+            // 
+            this.epTrans.Location = new System.Drawing.Point(192, 377);
+            this.epTrans.Name = "epTrans";
+            this.epTrans.ReadOnly = true;
+            this.epTrans.Size = new System.Drawing.Size(100, 30);
+            this.epTrans.TabIndex = 7;
+            this.epTrans.TextChanged += new System.EventHandler(this.epTrans_TextChanged);
+            // 
             // Form1
             // 
             this.AcceptButton = this.btnConvertir;
@@ -172,7 +184,9 @@ namespace Compiladores
             this.Controls.Add(this.groupBox1);
             this.Controls.Add(this.textBox1);
             this.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.MaximizeBox = false;
             this.Name = "Form1";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Form1";
             this.Load += new System.EventHandler(this.Form1_Load);
             this.groupBox1.ResumeLayout(false);
@@ -186,7 +200,6 @@ namespace Compiladores
         #endregion
 
         private System.Windows.Forms.TextBox textBox1;
-        private System.Windows.Forms.GroupBox groupBox1;
         private System.Windows.Forms.Button btnConvertir;
         private System.Windows.Forms.TextBox txtExpresionRegular;
         private System.Windows.Forms.Label label1;
@@ -195,6 +208,8 @@ namespace Compiladores
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Button construirAFN;
         private System.Windows.Forms.DataGridView dataGridView1;
+        private System.Windows.Forms.GroupBox groupBox1;
+        private System.Windows.Forms.TextBox epTrans;
     }
 }
 

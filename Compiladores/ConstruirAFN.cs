@@ -43,6 +43,7 @@ namespace Compiladores
             {
                 switch (c)
                 {
+                    //Concatenacion
                     case '&':
                         if (pila.Count < 2) return false;
                         FragmentoAFN der = pila.Pop();
@@ -50,7 +51,15 @@ namespace Compiladores
                         pila.Push(concatenar(izq, der));
                         break;
 
-                    // faltan los casos *, +, ? y |
+                    //Seleccion de alternativas
+                    case '|':
+                        if (pila.Count < 2) return false;
+                        FragmentoAFN derUnion = pila.Pop();
+                        FragmentoAFN izqUnion = pila.Pop();
+                        pila.Push(alternativa(izqUnion, derUnion));
+                        break;
+
+                    // faltan los casos *, +, ? 
 
                     default:
                         pila.Push(fragmentoSimbolo(c));
@@ -84,11 +93,26 @@ namespace Compiladores
             return new FragmentoAFN { Inicio = inicio, Fin = fin };
         }
 
+        //Concatenacion &
         private FragmentoAFN concatenar(FragmentoAFN a, FragmentoAFN b)
         {
             
             fusiones[b.Inicio] = a.Fin;
             return new FragmentoAFN { Inicio = a.Inicio, Fin = b.Fin };
+        }
+
+        //Seleccion de alternativas |
+        private FragmentoAFN alternativa(FragmentoAFN a, FragmentoAFN b)
+        {
+            int inicio = nuevoEstado();
+            int fin = nuevoEstado();
+
+            Transiciones.Add(new TransicionAFN { Origen = inicio, Simbolo = 'ε', Destino = a.Inicio });
+            Transiciones.Add(new TransicionAFN { Origen = inicio, Simbolo = 'ε', Destino = b.Inicio });
+            Transiciones.Add(new TransicionAFN { Origen = a.Fin, Simbolo = 'ε', Destino = fin });
+            Transiciones.Add(new TransicionAFN { Origen = b.Fin, Simbolo = 'ε', Destino = fin });
+
+            return new FragmentoAFN { Inicio = inicio, Fin = fin };
         }
 
         private int resolver(int id)
