@@ -60,7 +60,7 @@ namespace Compiladores
                         break;
 
                     default: 
-                        // Si es un operando (letra, o digito para expresiones aritmeticas por lo pronto)
+                        // Si es un operando
                         if(char.IsLetterOrDigit(caracter))
                         {
                             posfija.Append(caracter);

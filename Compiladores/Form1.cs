@@ -58,16 +58,21 @@ namespace Compiladores
 
         }
 
-        private void label2_Click(object sender, EventArgs e)
-        {
-
-        }
-
         private void button1_Click_1(object sender, EventArgs e)
         {
             ConstruccionAFN construccion = new ConstruccionAFN();
-            construccion.ConstruirDesdePosfija(txtPosfija.Text);
-            llenarTablaTransiciones(construccion);
+
+            if (construccion.ConstruirDesdePosfija(txtPosfija.Text))
+            {
+                llenarTablaTransiciones(construccion);
+
+                numEstados.Text = construccion.NumeroDeEstados().ToString();
+                numTransEp.Text = construccion.ContarTransicionesEpsilon().ToString();
+            }
+            else
+            {
+                MessageBox.Show("No fue posible construir el AFN", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void llenarTablaTransiciones(ConstruccionAFN construccion)
@@ -118,14 +123,6 @@ namespace Compiladores
             return "{" + string.Join(",", destinos) + "}";
         }
 
-        private void label3_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void epTrans_TextChanged(object sender, EventArgs e)
-        {
-
-        }
+       
     }
 }

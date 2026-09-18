@@ -11,7 +11,6 @@ namespace Compiladores
         public int Destino;
     }
 
-
     internal class FragmentoAFN
     {
         public int Inicio;
@@ -59,17 +58,28 @@ namespace Compiladores
                         pila.Push(alternativa(izqUnion, derUnion));
                         break;
 
-                    // faltan los casos *, +, ? 
+                    // Cerradura de Kleene *
+                    case '*':
+                        if (pila.Count < 1) return false;
+                        FragmentoAFN fragKleene = pila.Pop();
+                        pila.Push(cerraduraKleene(fragKleene));
+                        break;
 
+                    // Cerradura positiva +
+                    case '+':
+                        if (pila.Count < 1) return false;
+                        FragmentoAFN fragPositiva = pila.Pop();
+                        pila.Push(cerraduraPositiva(fragPositiva));
+                        break;
+
+                    // falta el caso ? 
                     default:
                         pila.Push(fragmentoSimbolo(c));
                         break;
                 }
             }
 
-            if (pila.Count != 1)
-            {
-
+            if (pila.Count != 1){
                 return false;
             }
 
@@ -115,6 +125,35 @@ namespace Compiladores
             return new FragmentoAFN { Inicio = inicio, Fin = fin };
         }
 
+        // Cerradura de kleene *
+        private FragmentoAFN cerraduraKleene(FragmentoAFN a)
+        {
+            int inicio = nuevoEstado();
+            int fin = nuevoEstado();
+
+            Transiciones.Add(new TransicionAFN { Origen = inicio, Simbolo = 'ε', Destino = a.Inicio });
+            Transiciones.Add(new TransicionAFN { Origen = inicio, Simbolo = 'ε', Destino = fin });
+            Transiciones.Add(new TransicionAFN { Origen = a.Fin, Simbolo = 'ε', Destino = a.Inicio });
+            Transiciones.Add(new TransicionAFN { Origen = a.Fin, Simbolo = 'ε', Destino = fin });
+
+            return new FragmentoAFN { Inicio = inicio, Fin = fin };
+
+        }
+
+        // Cerradura positiva +
+        private FragmentoAFN cerraduraPositiva(FragmentoAFN a)
+        {
+            int inicio = nuevoEstado();
+            int fin = nuevoEstado();
+
+            Transiciones.Add(new TransicionAFN { Origen = inicio, Simbolo = 'ε', Destino = a.Inicio });
+            Transiciones.Add(new TransicionAFN { Origen = a.Fin, Simbolo = 'ε', Destino = a.Inicio });
+            Transiciones.Add(new TransicionAFN { Origen = a.Fin, Simbolo = 'ε', Destino = fin });
+
+            return new FragmentoAFN { Inicio = inicio, Fin = fin };
+
+        }
+
         private int resolver(int id)
         {
             while (fusiones.ContainsKey(id))
@@ -131,22 +170,32 @@ namespace Compiladores
                 t.Origen = resolver(t.Origen);
                 t.Destino = resolver(t.Destino);
             }
-            EstadoInicial = resolver(resultado.Inicio);
-            EstadoFinal = resolver(resultado.Fin);
 
-      
+            int inicialResuelto = resolver(resultado.Inicio);
+            int finalResuelto = resolver(resultado.Fin);
+
+
             List<int> idsUsados = Transiciones
                 .SelectMany(t => new[] { t.Origen, t.Destino })
-                .Append(EstadoInicial)
-                .Append(EstadoFinal)
+                .Append(inicialResuelto)
+                .Append(finalResuelto)
                 .Distinct()
+                .Where(id => id != inicialResuelto)
                 .OrderBy(id => id)
                 .ToList();
 
+
             Dictionary<int, int> mapa = new Dictionary<int, int>();
-            for (int i = 0; i < idsUsados.Count; i++)
+
+            // El estado inicial siempre sera el estado 0
+            mapa[inicialResuelto] = 0;
+            // Los demas estados comienzan desde 1
+            int nuevoNumero = 1;
+
+            foreach (int id in idsUsados)
             {
-                mapa[idsUsados[i]] = i;
+                mapa[id] = nuevoNumero;
+                nuevoNumero++;
             }
 
             foreach (var t in Transiciones)
@@ -154,10 +203,11 @@ namespace Compiladores
                 t.Origen = mapa[t.Origen];
                 t.Destino = mapa[t.Destino];
             }
-            EstadoInicial = mapa[EstadoInicial];
-            EstadoFinal = mapa[EstadoFinal];
 
-            contadorEstados = idsUsados.Count;
+            EstadoInicial = mapa[inicialResuelto];
+            EstadoFinal = mapa[finalResuelto];
+
+            contadorEstados = mapa.Count;
         }
 
         public int NumeroDeEstados()
