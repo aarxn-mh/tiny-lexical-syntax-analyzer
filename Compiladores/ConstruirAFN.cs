@@ -72,7 +72,13 @@ namespace Compiladores
                         pila.Push(cerraduraPositiva(fragPositiva));
                         break;
 
-                    // falta el caso ? 
+                    // Cero o una instancia ?
+                    case '?':
+                        if (pila.Count < 1) return false;
+                        FragmentoAFN fragCeroUnaInstancia = pila.Pop();
+                        pila.Push(ceroUnaInstancia(fragCeroUnaInstancia));
+                        break;
+
                     default:
                         pila.Push(fragmentoSimbolo(c));
                         break;
@@ -148,6 +154,20 @@ namespace Compiladores
 
             Transiciones.Add(new TransicionAFN { Origen = inicio, Simbolo = 'ε', Destino = a.Inicio });
             Transiciones.Add(new TransicionAFN { Origen = a.Fin, Simbolo = 'ε', Destino = a.Inicio });
+            Transiciones.Add(new TransicionAFN { Origen = a.Fin, Simbolo = 'ε', Destino = fin });
+
+            return new FragmentoAFN { Inicio = inicio, Fin = fin };
+
+        }
+
+        // Cero o una instancia ?
+        private FragmentoAFN ceroUnaInstancia(FragmentoAFN a)
+        {
+            int inicio = nuevoEstado();
+            int fin = nuevoEstado();
+
+            Transiciones.Add(new TransicionAFN { Origen = inicio, Simbolo = 'ε', Destino = a.Inicio });
+            Transiciones.Add(new TransicionAFN { Origen = inicio, Simbolo = 'ε', Destino = fin });
             Transiciones.Add(new TransicionAFN { Origen = a.Fin, Simbolo = 'ε', Destino = fin });
 
             return new FragmentoAFN { Inicio = inicio, Fin = fin };
