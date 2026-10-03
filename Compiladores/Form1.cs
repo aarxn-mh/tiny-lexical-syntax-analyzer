@@ -35,7 +35,21 @@ namespace Compiladores
             dataGridView1.Rows.Add(":");
             dataGridView1.Rows.Add("n");
 
+            dataGridView2.Columns.Clear();
+
+            dataGridView2.Columns.Add("Edo", "Edo");
+            dataGridView2.Columns.Add("", "");
+            dataGridView2.Columns.Add("", "");
+            dataGridView2.Columns.Add("", "");
+
+            dataGridView2.Rows.Add("0");
+            dataGridView2.Rows.Add("1");
+            dataGridView2.Rows.Add("2");
+            dataGridView2.Rows.Add(":");
+            dataGridView2.Rows.Add("n");
+
             dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dataGridView2.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -123,6 +137,49 @@ namespace Compiladores
             return "{" + string.Join(",", destinos) + "}";
         }
 
-       
+        private void button1_Click_2(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label5_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void textBox3_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void textBox2_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label6_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void dataGridView2_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
+
+        private void groupBox1_Enter(object sender, EventArgs e)
+        {
+
+        }
+
+        private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
+
+        private void numEstados_TextChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 }

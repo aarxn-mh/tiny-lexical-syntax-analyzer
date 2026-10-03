@@ -27,9 +27,7 @@ namespace Compiladores
         public int EstadoInicial;
         public int EstadoFinal;
 
-        // Por ahora solo maneja simbolos y concatenacion. Todavia falta
-        // agregar union, cerradura de Kleene * cerradura positiva +
-        // y opcional ?  para irlos agregando en los siguientes commits.
+     
         public bool ConstruirDesdePosfija(string posfija)
         {
             contadorEstados = 0;

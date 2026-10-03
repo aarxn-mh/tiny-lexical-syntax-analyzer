@@ -46,6 +46,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ConstruirAFD.cs" />
     <Compile Include="ConstruirAFN.cs" />
     <Compile Include="ConversionPosfija.cs" />
     <Compile Include="Form1.cs">
