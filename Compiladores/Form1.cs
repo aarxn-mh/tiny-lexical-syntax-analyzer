@@ -149,7 +149,9 @@ namespace Compiladores
             return "{" + string.Join(",", destinos) + "}";
         }
 
-        private void button1_Click_2(object sender, EventArgs e)
+        private void button1_Click_2(
+      object sender,
+      EventArgs e)
         {
             if (afnActual == null)
             {
@@ -163,11 +165,16 @@ namespace Compiladores
                 return;
             }
 
-            afdActual = new ConstruccionAFD();
+            afdActual =
+                new ConstruccionAFD();
 
-            afdActual.ConstruirDesdeAFN(afnActual);
+            afdActual.ConstruirDesdeAFN(
+                afnActual
+            );
 
-            llenarTablaAFD(afdActual);
+            llenarTablaAFD(
+                afdActual
+            );
 
             numEdosAFD.Text = afdActual.NumeroDeEstados().ToString();
         }
@@ -177,27 +184,44 @@ namespace Compiladores
             dataGridView2.Columns.Clear();
             dataGridView2.Rows.Clear();
 
+
             dataGridView2.Columns.Add("Edo", "Edo");
 
-            dataGridView2.Columns.Add(
-                "Conjunto",
-                "Estados AFN"
-            );
+            // Una columna por cada simbolo
+            foreach (char simbolo in afd.Alfabeto)
+            {
+                dataGridView2.Columns.Add(
+                    simbolo.ToString(),
+                    simbolo.ToString()
+                );
+            }
 
             foreach (EstadoAFD estado in afd.Estados)
             {
-                string conjunto =
-                    "{" +
-                    string.Join(
-                        ",",
-                        estado.EstadosAFN.OrderBy(x => x)
-                    )
-                    + "}";
+                List<string> fila = new List<string>();
 
-                dataGridView2.Rows.Add(
-                    estado.Id,
-                    conjunto
-                );
+                fila.Add(estado.Id.ToString());
+
+                // Buscar la transicin para cada simbolo
+                foreach (char simbolo in afd.Alfabeto)
+                {
+                    TransicionAFD transicion = afd.Transiciones
+                        .FirstOrDefault(t =>
+                            t.Origen == estado.Id &&
+                            t.Simbolo == simbolo
+                        );
+
+                    if (transicion != null)
+                    {
+                        fila.Add(transicion.Destino.ToString());
+                    }
+                    else
+                    {
+                        fila.Add("∅");
+                    }
+                }
+
+                dataGridView2.Rows.Add(fila.ToArray());
             }
         }
 
