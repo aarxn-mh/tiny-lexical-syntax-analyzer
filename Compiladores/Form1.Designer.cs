@@ -26,6 +26,10 @@ namespace Compiladores
         {
             this.textBox1 = new System.Windows.Forms.TextBox();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.numEdosAFD = new System.Windows.Forms.TextBox();
+            this.label5 = new System.Windows.Forms.Label();
+            this.dataGridView2 = new System.Windows.Forms.DataGridView();
+            this.ConstAFD = new System.Windows.Forms.Button();
             this.numEstados = new System.Windows.Forms.TextBox();
             this.label4 = new System.Windows.Forms.Label();
             this.numTransEp = new System.Windows.Forms.TextBox();
@@ -37,15 +41,9 @@ namespace Compiladores
             this.btnConvertir = new System.Windows.Forms.Button();
             this.txtExpresionRegular = new System.Windows.Forms.TextBox();
             this.label1 = new System.Windows.Forms.Label();
-            this.numEdosAFD = new System.Windows.Forms.TextBox();
-            this.label5 = new System.Windows.Forms.Label();
-            this.tranEpAFD = new System.Windows.Forms.TextBox();
-            this.dataGridView2 = new System.Windows.Forms.DataGridView();
-            this.label6 = new System.Windows.Forms.Label();
-            this.ConstAFD = new System.Windows.Forms.Button();
             this.groupBox1.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView2)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
             // 
             // textBox1
@@ -69,9 +67,7 @@ namespace Compiladores
             this.groupBox1.BackColor = System.Drawing.SystemColors.ControlLightLight;
             this.groupBox1.Controls.Add(this.numEdosAFD);
             this.groupBox1.Controls.Add(this.label5);
-            this.groupBox1.Controls.Add(this.tranEpAFD);
             this.groupBox1.Controls.Add(this.dataGridView2);
-            this.groupBox1.Controls.Add(this.label6);
             this.groupBox1.Controls.Add(this.ConstAFD);
             this.groupBox1.Controls.Add(this.numEstados);
             this.groupBox1.Controls.Add(this.label4);
@@ -95,6 +91,52 @@ namespace Compiladores
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Analisis Lexico";
             this.groupBox1.Enter += new System.EventHandler(this.groupBox1_Enter);
+            // 
+            // numEdosAFD
+            // 
+            this.numEdosAFD.Location = new System.Drawing.Point(955, 417);
+            this.numEdosAFD.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.numEdosAFD.Name = "numEdosAFD";
+            this.numEdosAFD.ReadOnly = true;
+            this.numEdosAFD.Size = new System.Drawing.Size(48, 30);
+            this.numEdosAFD.TabIndex = 15;
+            this.numEdosAFD.TextChanged += new System.EventHandler(this.textBox2_TextChanged);
+            // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label5.Location = new System.Drawing.Point(846, 421);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(112, 25);
+            this.label5.TabIndex = 14;
+            this.label5.Text = "# estados:";
+            this.label5.Click += new System.EventHandler(this.label5_Click);
+            // 
+            // dataGridView2
+            // 
+            this.dataGridView2.BackgroundColor = System.Drawing.SystemColors.ControlLightLight;
+            this.dataGridView2.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dataGridView2.Location = new System.Drawing.Point(736, 468);
+            this.dataGridView2.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.dataGridView2.Name = "dataGridView2";
+            this.dataGridView2.RowHeadersWidth = 51;
+            this.dataGridView2.RowTemplate.Height = 24;
+            this.dataGridView2.Size = new System.Drawing.Size(641, 324);
+            this.dataGridView2.TabIndex = 10;
+            this.dataGridView2.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView2_CellContentClick);
+            // 
+            // ConstAFD
+            // 
+            this.ConstAFD.Location = new System.Drawing.Point(840, 333);
+            this.ConstAFD.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.ConstAFD.Name = "ConstAFD";
+            this.ConstAFD.Size = new System.Drawing.Size(179, 48);
+            this.ConstAFD.TabIndex = 11;
+            this.ConstAFD.Text = "Construir AFD";
+            this.ConstAFD.TextImageRelation = System.Windows.Forms.TextImageRelation.TextAboveImage;
+            this.ConstAFD.UseVisualStyleBackColor = true;
+            this.ConstAFD.Click += new System.EventHandler(this.button1_Click_2);
             // 
             // numEstados
             // 
@@ -210,73 +252,6 @@ namespace Compiladores
             this.label1.TabIndex = 0;
             this.label1.Text = "Expresión regular:";
             // 
-            // numEdosAFD
-            // 
-            this.numEdosAFD.Location = new System.Drawing.Point(840, 416);
-            this.numEdosAFD.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
-            this.numEdosAFD.Name = "numEdosAFD";
-            this.numEdosAFD.ReadOnly = true;
-            this.numEdosAFD.Size = new System.Drawing.Size(48, 30);
-            this.numEdosAFD.TabIndex = 15;
-            this.numEdosAFD.TextChanged += new System.EventHandler(this.textBox2_TextChanged);
-            // 
-            // label5
-            // 
-            this.label5.AutoSize = true;
-            this.label5.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label5.Location = new System.Drawing.Point(731, 420);
-            this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(112, 25);
-            this.label5.TabIndex = 14;
-            this.label5.Text = "# estados:";
-            this.label5.Click += new System.EventHandler(this.label5_Click);
-            // 
-            // tranEpAFD
-            // 
-            this.tranEpAFD.Location = new System.Drawing.Point(1083, 416);
-            this.tranEpAFD.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
-            this.tranEpAFD.Name = "tranEpAFD";
-            this.tranEpAFD.ReadOnly = true;
-            this.tranEpAFD.Size = new System.Drawing.Size(49, 30);
-            this.tranEpAFD.TabIndex = 13;
-            this.tranEpAFD.TextChanged += new System.EventHandler(this.textBox3_TextChanged);
-            // 
-            // dataGridView2
-            // 
-            this.dataGridView2.BackgroundColor = System.Drawing.SystemColors.ControlLightLight;
-            this.dataGridView2.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dataGridView2.Location = new System.Drawing.Point(736, 468);
-            this.dataGridView2.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            this.dataGridView2.Name = "dataGridView2";
-            this.dataGridView2.RowHeadersWidth = 51;
-            this.dataGridView2.RowTemplate.Height = 24;
-            this.dataGridView2.Size = new System.Drawing.Size(641, 324);
-            this.dataGridView2.TabIndex = 10;
-            this.dataGridView2.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView2_CellContentClick);
-            // 
-            // label6
-            // 
-            this.label6.AutoSize = true;
-            this.label6.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label6.Location = new System.Drawing.Point(918, 420);
-            this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(169, 25);
-            this.label6.TabIndex = 12;
-            this.label6.Text = "# transiciones ε:";
-            this.label6.Click += new System.EventHandler(this.label6_Click);
-            // 
-            // ConstAFD
-            // 
-            this.ConstAFD.Location = new System.Drawing.Point(840, 333);
-            this.ConstAFD.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
-            this.ConstAFD.Name = "ConstAFD";
-            this.ConstAFD.Size = new System.Drawing.Size(179, 48);
-            this.ConstAFD.TabIndex = 11;
-            this.ConstAFD.Text = "Construir AFD";
-            this.ConstAFD.TextImageRelation = System.Windows.Forms.TextImageRelation.TextAboveImage;
-            this.ConstAFD.UseVisualStyleBackColor = true;
-            this.ConstAFD.Click += new System.EventHandler(this.button1_Click_2);
-            // 
             // Form1
             // 
             this.AcceptButton = this.btnConvertir;
@@ -293,8 +268,8 @@ namespace Compiladores
             this.Load += new System.EventHandler(this.Form1_Load);
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView2)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -317,9 +292,7 @@ namespace Compiladores
         private System.Windows.Forms.TextBox numEstados;
         private System.Windows.Forms.TextBox numEdosAFD;
         private System.Windows.Forms.Label label5;
-        private System.Windows.Forms.TextBox tranEpAFD;
         private System.Windows.Forms.DataGridView dataGridView2;
-        private System.Windows.Forms.Label label6;
         private System.Windows.Forms.Button ConstAFD;
     }
 }

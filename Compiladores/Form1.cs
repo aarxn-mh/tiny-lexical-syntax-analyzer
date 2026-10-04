@@ -10,11 +10,15 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static System.Net.Mime.MediaTypeNames;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace Compiladores
 {
     public partial class Form1 : Form
     {
+        private ConstruccionAFN afnActual;
+        private ConstruccionAFD afdActual;
+
         public Form1()
         {
             InitializeComponent();
@@ -72,20 +76,28 @@ namespace Compiladores
 
         }
 
-        private void button1_Click_1(object sender, EventArgs e)
+       private void button1_Click_1(object sender, EventArgs e)
         {
-            ConstruccionAFN construccion = new ConstruccionAFN();
+            afnActual = new ConstruccionAFN();
 
-            if (construccion.ConstruirDesdePosfija(txtPosfija.Text))
+            if (afnActual.ConstruirDesdePosfija(txtPosfija.Text))
             {
-                llenarTablaTransiciones(construccion);
+                llenarTablaTransiciones(afnActual);
 
-                numEstados.Text = construccion.NumeroDeEstados().ToString();
-                numTransEp.Text = construccion.ContarTransicionesEpsilon().ToString();
+                numEstados.Text =
+                    afnActual.NumeroDeEstados().ToString();
+
+                numTransEp.Text =
+                    afnActual.ContarTransicionesEpsilon().ToString();
             }
             else
             {
-                MessageBox.Show("No fue posible construir el AFN", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(
+                    "No fue posible construir el AFN",
+                    "Advertencia",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
             }
         }
 
@@ -139,15 +151,57 @@ namespace Compiladores
 
         private void button1_Click_2(object sender, EventArgs e)
         {
+            if (afnActual == null)
+            {
+                MessageBox.Show(
+                    "Primero debes construir el AFN",
+                    "Advertencia",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
 
+                return;
+            }
+
+            afdActual = new ConstruccionAFD();
+
+            afdActual.ConstruirDesdeAFN(afnActual);
+
+            llenarTablaAFD(afdActual);
+
+            numEdosAFD.Text = afdActual.NumeroDeEstados().ToString();
+        }
+
+        private void llenarTablaAFD(ConstruccionAFD afd)
+        {
+            dataGridView2.Columns.Clear();
+            dataGridView2.Rows.Clear();
+
+            dataGridView2.Columns.Add("Edo", "Edo");
+
+            dataGridView2.Columns.Add(
+                "Conjunto",
+                "Estados AFN"
+            );
+
+            foreach (EstadoAFD estado in afd.Estados)
+            {
+                string conjunto =
+                    "{" +
+                    string.Join(
+                        ",",
+                        estado.EstadosAFN.OrderBy(x => x)
+                    )
+                    + "}";
+
+                dataGridView2.Rows.Add(
+                    estado.Id,
+                    conjunto
+                );
+            }
         }
 
         private void label5_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void textBox3_TextChanged(object sender, EventArgs e)
         {
 
         }
@@ -156,12 +210,7 @@ namespace Compiladores
         {
 
         }
-
-        private void label6_Click(object sender, EventArgs e)
-        {
-
-        }
-
+        
         private void dataGridView2_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
 
