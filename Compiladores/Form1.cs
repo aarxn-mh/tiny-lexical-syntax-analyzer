@@ -149,9 +149,7 @@ namespace Compiladores
             return "{" + string.Join(",", destinos) + "}";
         }
 
-        private void button1_Click_2(
-      object sender,
-      EventArgs e)
+        private void button1_Click_2(object sender, EventArgs e)
         {
             if (afnActual == null)
             {
@@ -165,16 +163,11 @@ namespace Compiladores
                 return;
             }
 
-            afdActual =
-                new ConstruccionAFD();
+            afdActual = new ConstruccionAFD();
 
-            afdActual.ConstruirDesdeAFN(
-                afnActual
-            );
+            afdActual.ConstruirDesdeAFN(afnActual);
 
-            llenarTablaAFD(
-                afdActual
-            );
+            llenarTablaAFD(afdActual);
 
             numEdosAFD.Text = afdActual.NumeroDeEstados().ToString();
         }
