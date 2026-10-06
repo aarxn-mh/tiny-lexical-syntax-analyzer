@@ -34,8 +34,9 @@ namespace Compiladores
 
             obtenerAlfabeto(afn);
 
-            HashSet<int> conjuntoInicial = cerraduraEpsilon(new HashSet<int>{afn.EstadoInicial},afn);
-            EstadoAFD inicial = new EstadoAFD { Id = 0, EstadosAFN = conjuntoInicial, EsFinal = conjuntoInicial.Contains(afn.EstadoFinal)};
+            HashSet<int> conjuntoInicial = cerraduraEpsilon(new HashSet<int> { afn.EstadoInicial }, afn);
+
+            EstadoAFD inicial = new EstadoAFD { Id = 0, EstadosAFN = conjuntoInicial, EsFinal = conjuntoInicial.Contains(afn.EstadoFinal) };
 
             Estados.Add(inicial);
 
@@ -55,18 +56,27 @@ namespace Compiladores
 
                     HashSet<int> U = cerraduraEpsilon(mov, afn);
 
+                    if (U.Count == 0)
+                    {
+                        continue;
+                    }
+
                     EstadoAFD existente = buscarEstado(U);
 
                     int destino;
 
                     if (existente == null)
                     {
-                        EstadoAFD nuevo = new EstadoAFD { Id = Estados.Count, EstadosAFN = U, EsFinal = U.Contains(afn.EstadoFinal)};
+                        EstadoAFD nuevo =
+                            new EstadoAFD
+                            {
+                                Id = Estados.Count,
+                                EstadosAFN = U,
+                                EsFinal = U.Contains(afn.EstadoFinal)
+                            };
 
                         Estados.Add(nuevo);
-
                         pendientes.Enqueue(nuevo);
-
                         destino = nuevo.Id;
                     }
                     else
@@ -74,14 +84,23 @@ namespace Compiladores
                         destino = existente.Id;
                     }
 
-                    Transiciones.Add(new TransicionAFD{Origen = estadoActual.Id, Simbolo = simbolo, Destino = destino});
+                    Transiciones.Add(
+                        new TransicionAFD
+                        {
+                            Origen = estadoActual.Id,
+                            Simbolo = simbolo,
+                            Destino = destino
+                        }
+                    );
                 }
             }
         }
 
-        private void obtenerAlfabeto(ConstruccionAFN afn)
+        private void obtenerAlfabeto(
+            ConstruccionAFN afn)
         {
-            Alfabeto = afn.Transiciones
+            Alfabeto =
+                afn.Transiciones
                 .Where(t => t.Simbolo != 'ε')
                 .Select(t => t.Simbolo)
                 .Distinct()
@@ -89,7 +108,7 @@ namespace Compiladores
                 .ToList();
         }
 
-        private HashSet<int>cerraduraEpsilon(HashSet<int> estados, ConstruccionAFN afn)
+        private HashSet<int> cerraduraEpsilon(HashSet<int> estados, ConstruccionAFN afn)
         {
             HashSet<int> resultado = new HashSet<int>(estados);
 
@@ -99,7 +118,8 @@ namespace Compiladores
             {
                 int estadoActual = pila.Pop();
 
-                var destinos = afn.Transiciones
+                var destinos =
+                    afn.Transiciones
                     .Where(t => t.Origen == estadoActual && t.Simbolo == 'ε')
                     .Select(t => t.Destino);
 
@@ -115,16 +135,13 @@ namespace Compiladores
             return resultado;
         }
 
-
         private HashSet<int> mover(HashSet<int> estados, char simbolo, ConstruccionAFN afn)
         {
             HashSet<int> resultado = new HashSet<int>();
 
             foreach (int estado in estados)
             {
-                var destinos = afn.Transiciones
-                    .Where(t => t.Origen == estado && t.Simbolo == simbolo)
-                    .Select(t => t.Destino);
+                var destinos = afn.Transiciones.Where(t => t.Origen == estado && t.Simbolo == simbolo).Select(t => t.Destino);
 
                 foreach (int destino in destinos)
                 {
@@ -134,7 +151,6 @@ namespace Compiladores
 
             return resultado;
         }
-
 
         private EstadoAFD buscarEstado(HashSet<int> conjunto)
         {

@@ -71,12 +71,12 @@ namespace Compiladores
             {
                 ConversionPosfija conversion = new ConversionPosfija();
                 string posfija = conversion.procesarExpRegular(expRegular);
-                txtPosfija.Text = posfija; 
+                txtPosfija.Text = posfija;
             }
 
         }
 
-       private void button1_Click_1(object sender, EventArgs e)
+        private void button1_Click_1(object sender, EventArgs e)
         {
             afnActual = new ConstruccionAFN();
 
@@ -84,11 +84,9 @@ namespace Compiladores
             {
                 llenarTablaTransiciones(afnActual);
 
-                numEstados.Text =
-                    afnActual.NumeroDeEstados().ToString();
+                numEstados.Text = afnActual.NumeroDeEstados().ToString();
 
-                numTransEp.Text =
-                    afnActual.ContarTransicionesEpsilon().ToString();
+                numTransEp.Text = afnActual.ContarTransicionesEpsilon().ToString();
             }
             else
             {
@@ -177,25 +175,20 @@ namespace Compiladores
             dataGridView2.Columns.Clear();
             dataGridView2.Rows.Clear();
 
-
             dataGridView2.Columns.Add("Edo", "Edo");
 
-            // Una columna por cada simbolo
             foreach (char simbolo in afd.Alfabeto)
             {
-                dataGridView2.Columns.Add(
-                    simbolo.ToString(),
-                    simbolo.ToString()
-                );
+                dataGridView2.Columns.Add(simbolo.ToString(), simbolo.ToString());
             }
 
             foreach (EstadoAFD estado in afd.Estados)
             {
                 List<string> fila = new List<string>();
 
-                fila.Add(estado.Id.ToString());
 
-                // Buscar la transicin para cada simbolo
+                fila.Add(afd.NombreEstado(estado.Id));
+
                 foreach (char simbolo in afd.Alfabeto)
                 {
                     TransicionAFD transicion = afd.Transiciones
@@ -206,7 +199,7 @@ namespace Compiladores
 
                     if (transicion != null)
                     {
-                        fila.Add(transicion.Destino.ToString());
+                        fila.Add(afd.NombreEstado(transicion.Destino));
                     }
                     else
                     {
@@ -227,7 +220,7 @@ namespace Compiladores
         {
 
         }
-        
+
         private void dataGridView2_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
 
