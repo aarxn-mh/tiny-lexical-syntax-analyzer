@@ -147,7 +147,11 @@ namespace Compiladores
             return "{" + string.Join(",", destinos) + "}";
         }
 
+<<<<<<< HEAD
         private void button1_Click_2(object sender, EventArgs e)
+=======
+        private void button1_Click_2(object sender,EventArgs e)
+>>>>>>> 8bacc98 (** 4to avance **)
         {
             if (afnActual == null)
             {
@@ -186,9 +190,15 @@ namespace Compiladores
             {
                 List<string> fila = new List<string>();
 
+<<<<<<< HEAD
 
                 fila.Add(afd.NombreEstado(estado.Id));
 
+=======
+                
+                fila.Add(afd.NombreEstado(estado.Id));
+
+>>>>>>> 8bacc98 (** 4to avance **)
                 foreach (char simbolo in afd.Alfabeto)
                 {
                     TransicionAFD transicion = afd.Transiciones
@@ -198,7 +208,11 @@ namespace Compiladores
                         );
 
                     if (transicion != null)
+<<<<<<< HEAD
                     {
+=======
+                    { 
+>>>>>>> 8bacc98 (** 4to avance **)
                         fila.Add(afd.NombreEstado(transicion.Destino));
                     }
                     else
@@ -237,6 +251,21 @@ namespace Compiladores
         }
 
         private void numEstados_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void Lexema_Text_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label6_Click(object sender, EventArgs e)
         {
 
         }

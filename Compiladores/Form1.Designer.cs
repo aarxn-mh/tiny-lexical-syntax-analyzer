@@ -24,6 +24,7 @@ namespace Compiladores
 
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.textBox1 = new System.Windows.Forms.TextBox();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.numEdosAFD = new System.Windows.Forms.TextBox();
@@ -41,6 +42,11 @@ namespace Compiladores
             this.btnConvertir = new System.Windows.Forms.Button();
             this.txtExpresionRegular = new System.Windows.Forms.TextBox();
             this.label1 = new System.Windows.Forms.Label();
+            this.contextMenuStrip1 = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.LExema = new System.Windows.Forms.Label();
+            this.Lexema_Text = new System.Windows.Forms.TextBox();
+            this.val_Lexema = new System.Windows.Forms.Button();
+            this.val_Lex = new System.Windows.Forms.Label();
             this.groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
@@ -65,6 +71,10 @@ namespace Compiladores
             // groupBox1
             // 
             this.groupBox1.BackColor = System.Drawing.SystemColors.ControlLightLight;
+            this.groupBox1.Controls.Add(this.val_Lex);
+            this.groupBox1.Controls.Add(this.val_Lexema);
+            this.groupBox1.Controls.Add(this.Lexema_Text);
+            this.groupBox1.Controls.Add(this.LExema);
             this.groupBox1.Controls.Add(this.numEdosAFD);
             this.groupBox1.Controls.Add(this.label5);
             this.groupBox1.Controls.Add(this.dataGridView2);
@@ -205,7 +215,7 @@ namespace Compiladores
             // txtPosfija
             // 
             this.txtPosfija.BackColor = System.Drawing.SystemColors.ButtonHighlight;
-            this.txtPosfija.Location = new System.Drawing.Point(492, 236);
+            this.txtPosfija.Location = new System.Drawing.Point(130, 252);
             this.txtPosfija.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.txtPosfija.Multiline = true;
             this.txtPosfija.Name = "txtPosfija";
@@ -216,7 +226,7 @@ namespace Compiladores
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(488, 197);
+            this.label2.Location = new System.Drawing.Point(126, 213);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(84, 25);
             this.label2.TabIndex = 3;
@@ -224,7 +234,7 @@ namespace Compiladores
             // 
             // btnConvertir
             // 
-            this.btnConvertir.Location = new System.Drawing.Point(571, 135);
+            this.btnConvertir.Location = new System.Drawing.Point(209, 151);
             this.btnConvertir.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnConvertir.Name = "btnConvertir";
             this.btnConvertir.Size = new System.Drawing.Size(241, 48);
@@ -236,7 +246,7 @@ namespace Compiladores
             // 
             // txtExpresionRegular
             // 
-            this.txtExpresionRegular.Location = new System.Drawing.Point(491, 70);
+            this.txtExpresionRegular.Location = new System.Drawing.Point(129, 86);
             this.txtExpresionRegular.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.txtExpresionRegular.Multiline = true;
             this.txtExpresionRegular.Name = "txtExpresionRegular";
@@ -246,11 +256,57 @@ namespace Compiladores
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(488, 35);
+            this.label1.Location = new System.Drawing.Point(126, 51);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(188, 25);
             this.label1.TabIndex = 0;
             this.label1.Text = "Expresión regular:";
+            this.label1.Click += new System.EventHandler(this.label1_Click);
+            // 
+            // contextMenuStrip1
+            // 
+            this.contextMenuStrip1.ImageScalingSize = new System.Drawing.Size(24, 24);
+            this.contextMenuStrip1.Name = "contextMenuStrip1";
+            this.contextMenuStrip1.Size = new System.Drawing.Size(61, 4);
+            // 
+            // LExema
+            // 
+            this.LExema.AutoSize = true;
+            this.LExema.Location = new System.Drawing.Point(658, 51);
+            this.LExema.Name = "LExema";
+            this.LExema.Size = new System.Drawing.Size(95, 25);
+            this.LExema.TabIndex = 16;
+            this.LExema.Text = "Lexema:";
+            // 
+            // Lexema_Text
+            // 
+            this.Lexema_Text.BackColor = System.Drawing.SystemColors.ButtonHighlight;
+            this.Lexema_Text.Location = new System.Drawing.Point(662, 86);
+            this.Lexema_Text.Multiline = true;
+            this.Lexema_Text.Name = "Lexema_Text";
+            this.Lexema_Text.Size = new System.Drawing.Size(331, 52);
+            this.Lexema_Text.TabIndex = 17;
+            this.Lexema_Text.TextChanged += new System.EventHandler(this.Lexema_Text_TextChanged);
+            // 
+            // val_Lexema
+            // 
+            this.val_Lexema.Location = new System.Drawing.Point(736, 151);
+            this.val_Lexema.Name = "val_Lexema";
+            this.val_Lexema.Size = new System.Drawing.Size(156, 48);
+            this.val_Lexema.TabIndex = 18;
+            this.val_Lexema.Text = "Validar";
+            this.val_Lexema.UseVisualStyleBackColor = true;
+            // 
+            // val_Lex
+            // 
+            this.val_Lex.AutoSize = true;
+            this.val_Lex.ForeColor = System.Drawing.Color.Blue;
+            this.val_Lex.Location = new System.Drawing.Point(616, 213);
+            this.val_Lex.Name = "val_Lex";
+            this.val_Lex.Size = new System.Drawing.Size(403, 25);
+            this.val_Lex.TabIndex = 19;
+            this.val_Lex.Text = "[Si o No] pertenece al lenguaje de la ER ";
+            this.val_Lex.Click += new System.EventHandler(this.label6_Click);
             // 
             // Form1
             // 
@@ -294,6 +350,11 @@ namespace Compiladores
         private System.Windows.Forms.Label label5;
         private System.Windows.Forms.DataGridView dataGridView2;
         private System.Windows.Forms.Button ConstAFD;
+        private System.Windows.Forms.ContextMenuStrip contextMenuStrip1;
+        private System.Windows.Forms.TextBox Lexema_Text;
+        private System.Windows.Forms.Label LExema;
+        private System.Windows.Forms.Button val_Lexema;
+        private System.Windows.Forms.Label val_Lex;
     }
 }
 
