@@ -25,7 +25,6 @@ namespace Compiladores
         public List<char> Alfabeto = new List<char>();
         public int EstadoInicial;
 
-
         public void ConstruirDesdeAFN(ConstruccionAFN afn)
         {
             Estados.Clear();
@@ -42,6 +41,7 @@ namespace Compiladores
 
             EstadoInicial = 0;
 
+            // Para estados pendientes a explorar 
             Queue<EstadoAFD> pendientes = new Queue<EstadoAFD>();
 
             pendientes.Enqueue(inicial);
@@ -61,6 +61,7 @@ namespace Compiladores
                         continue;
                     }
 
+                    // El conjunto ya existe
                     EstadoAFD existente = buscarEstado(U);
 
                     int destino;
@@ -76,6 +77,7 @@ namespace Compiladores
                             };
 
                         Estados.Add(nuevo);
+                        // No sabemso sus transiciones, hay que descubrirlo
                         pendientes.Enqueue(nuevo);
                         destino = nuevo.Id;
                     }
@@ -141,7 +143,9 @@ namespace Compiladores
 
             foreach (int estado in estados)
             {
-                var destinos = afn.Transiciones.Where(t => t.Origen == estado && t.Simbolo == simbolo).Select(t => t.Destino);
+                var destinos = afn.Transiciones.
+                    Where(t => t.Origen == estado && t.Simbolo == simbolo)
+                    .Select(t => t.Destino);
 
                 foreach (int destino in destinos)
                 {

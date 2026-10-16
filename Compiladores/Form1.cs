@@ -27,6 +27,7 @@ namespace Compiladores
         private void Form1_Load(object sender, EventArgs e)
         {
             dataGridView1.Columns.Clear();
+            dataGridView1.Rows.Clear();
 
             dataGridView1.Columns.Add("Edo", "Edo");
             dataGridView1.Columns.Add("", "");
@@ -40,6 +41,7 @@ namespace Compiladores
             dataGridView1.Rows.Add("n");
 
             dataGridView2.Columns.Clear();
+            dataGridView2.Rows.Clear();
 
             dataGridView2.Columns.Add("Edo", "Edo");
             dataGridView2.Columns.Add("", "");
@@ -56,26 +58,31 @@ namespace Compiladores
             dataGridView2.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         }
 
+        // Convertir expresión regular a posfija
         private void button1_Click(object sender, EventArgs e)
         {
             string expRegular = txtExpresionRegular.Text;
 
-            // Eliminamos los espacios en blanco si es que llega a tener la ER
             expRegular = Regex.Replace(expRegular, @"\s+", "");
 
             if (string.IsNullOrEmpty(expRegular))
             {
-                MessageBox.Show("No debe haber cadena vacia", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-            else
-            {
-                ConversionPosfija conversion = new ConversionPosfija();
-                string posfija = conversion.procesarExpRegular(expRegular);
-                txtPosfija.Text = posfija;
+                MessageBox.Show(
+                    "No debe haber cadena vacía",
+                    "Advertencia",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+                return;
             }
 
+            ConversionPosfija conversion = new ConversionPosfija();
+            string posfija = conversion.procesarExpRegular(expRegular);
+
+            txtPosfija.Text = posfija;
         }
 
+        // Construir AFN desde la expresión posfija
         private void button1_Click_1(object sender, EventArgs e)
         {
             afnActual = new ConstruccionAFN();
@@ -84,9 +91,14 @@ namespace Compiladores
             {
                 llenarTablaTransiciones(afnActual);
 
-                numEstados.Text = afnActual.NumeroDeEstados().ToString();
+                numEstados.Text =
+                    afnActual.NumeroDeEstados().ToString();
 
-                numTransEp.Text = afnActual.ContarTransicionesEpsilon().ToString();
+                numTransEp.Text =
+                    afnActual.ContarTransicionesEpsilon().ToString();
+
+                // Invalidar el AFD anterior
+                afdActual = null;
             }
             else
             {
@@ -99,6 +111,7 @@ namespace Compiladores
             }
         }
 
+        // Llenar tabla del AFN
         private void llenarTablaTransiciones(ConstruccionAFN construccion)
         {
             dataGridView1.Columns.Clear();
@@ -111,31 +124,51 @@ namespace Compiladores
                 .ToList();
 
             dataGridView1.Columns.Add("Edo", "Edo");
+
             foreach (char simbolo in alfabeto)
             {
-                dataGridView1.Columns.Add(simbolo.ToString(), simbolo.ToString());
+                dataGridView1.Columns.Add(
+                    simbolo.ToString(),
+                    simbolo.ToString()
+                );
             }
+
             dataGridView1.Columns.Add("epsilon", "ε");
 
-            for (int estado = 0; estado < construccion.NumeroDeEstados(); estado++)
+            for (int estado = 0;
+                 estado < construccion.NumeroDeEstados();
+                 estado++)
             {
-                List<string> fila = new List<string> { estado.ToString() };
+                List<string> fila = new List<string>
+                {
+                    estado.ToString()
+                };
 
                 foreach (char simbolo in alfabeto)
                 {
-                    fila.Add(celdaTransiciones(construccion, estado, simbolo));
+                    fila.Add(
+                        celdaTransiciones(construccion, estado, simbolo)
+                    );
                 }
 
-                fila.Add(celdaTransiciones(construccion, estado, 'ε'));
+                fila.Add(
+                    celdaTransiciones(construccion, estado, 'ε')
+                );
 
                 dataGridView1.Rows.Add(fila.ToArray());
             }
         }
 
-        private string celdaTransiciones(ConstruccionAFN construccion, int estado, char simbolo)
+        // Obtener destinos de una transición del AFN
+        private string celdaTransiciones(
+            ConstruccionAFN construccion,
+            int estado,
+            char simbolo)
         {
             var destinos = construccion.Transiciones
-                .Where(t => t.Origen == estado && t.Simbolo == simbolo)
+                .Where(t =>
+                    t.Origen == estado &&
+                    t.Simbolo == simbolo)
                 .Select(t => t.Destino.ToString())
                 .ToList();
 
@@ -147,11 +180,8 @@ namespace Compiladores
             return "{" + string.Join(",", destinos) + "}";
         }
 
-<<<<<<< HEAD
+        // Convertir AFN a AFD
         private void button1_Click_2(object sender, EventArgs e)
-=======
-        private void button1_Click_2(object sender,EventArgs e)
->>>>>>> 8bacc98 (** 4to avance **)
         {
             if (afnActual == null)
             {
@@ -171,9 +201,11 @@ namespace Compiladores
 
             llenarTablaAFD(afdActual);
 
-            numEdosAFD.Text = afdActual.NumeroDeEstados().ToString();
+            numEdosAFD.Text =
+                afdActual.NumeroDeEstados().ToString();
         }
 
+        // Llenar tabla del AFD
         private void llenarTablaAFD(ConstruccionAFD afd)
         {
             dataGridView2.Columns.Clear();
@@ -183,22 +215,19 @@ namespace Compiladores
 
             foreach (char simbolo in afd.Alfabeto)
             {
-                dataGridView2.Columns.Add(simbolo.ToString(), simbolo.ToString());
+                dataGridView2.Columns.Add(
+                    simbolo.ToString(),
+                    simbolo.ToString()
+                );
             }
 
             foreach (EstadoAFD estado in afd.Estados)
             {
                 List<string> fila = new List<string>();
 
-<<<<<<< HEAD
-
+                // Los estados se muestran con letras: A, B, C...
                 fila.Add(afd.NombreEstado(estado.Id));
 
-=======
-                
-                fila.Add(afd.NombreEstado(estado.Id));
-
->>>>>>> 8bacc98 (** 4to avance **)
                 foreach (char simbolo in afd.Alfabeto)
                 {
                     TransicionAFD transicion = afd.Transiciones
@@ -208,12 +237,10 @@ namespace Compiladores
                         );
 
                     if (transicion != null)
-<<<<<<< HEAD
                     {
-=======
-                    { 
->>>>>>> 8bacc98 (** 4to avance **)
-                        fila.Add(afd.NombreEstado(transicion.Destino));
+                        fila.Add(
+                            afd.NombreEstado(transicion.Destino)
+                        );
                     }
                     else
                     {
@@ -225,49 +252,45 @@ namespace Compiladores
             }
         }
 
+        // Eventos de la interfaz
         private void label5_Click(object sender, EventArgs e)
         {
-
         }
 
         private void textBox2_TextChanged(object sender, EventArgs e)
         {
-
         }
 
-        private void dataGridView2_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        private void dataGridView2_CellContentClick(
+            object sender,
+            DataGridViewCellEventArgs e)
         {
-
         }
 
         private void groupBox1_Enter(object sender, EventArgs e)
         {
-
         }
 
-        private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        private void dataGridView1_CellContentClick(
+            object sender,
+            DataGridViewCellEventArgs e)
         {
-
         }
 
         private void numEstados_TextChanged(object sender, EventArgs e)
         {
-
         }
 
         private void label1_Click(object sender, EventArgs e)
         {
-
         }
 
         private void Lexema_Text_TextChanged(object sender, EventArgs e)
         {
-
         }
 
         private void label6_Click(object sender, EventArgs e)
         {
-
         }
     }
 }
