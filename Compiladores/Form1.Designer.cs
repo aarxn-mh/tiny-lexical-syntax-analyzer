@@ -27,6 +27,10 @@ namespace Compiladores
             this.components = new System.ComponentModel.Container();
             this.textBox1 = new System.Windows.Forms.TextBox();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.val_Lex = new System.Windows.Forms.Label();
+            this.val_Lexema = new System.Windows.Forms.Button();
+            this.Lexema_Text = new System.Windows.Forms.TextBox();
+            this.LExema = new System.Windows.Forms.Label();
             this.numEdosAFD = new System.Windows.Forms.TextBox();
             this.label5 = new System.Windows.Forms.Label();
             this.dataGridView2 = new System.Windows.Forms.DataGridView();
@@ -43,10 +47,6 @@ namespace Compiladores
             this.txtExpresionRegular = new System.Windows.Forms.TextBox();
             this.label1 = new System.Windows.Forms.Label();
             this.contextMenuStrip1 = new System.Windows.Forms.ContextMenuStrip(this.components);
-            this.LExema = new System.Windows.Forms.Label();
-            this.Lexema_Text = new System.Windows.Forms.TextBox();
-            this.val_Lexema = new System.Windows.Forms.Button();
-            this.val_Lex = new System.Windows.Forms.Label();
             this.groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
@@ -101,6 +101,46 @@ namespace Compiladores
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Analisis Lexico";
             this.groupBox1.Enter += new System.EventHandler(this.groupBox1_Enter);
+            // 
+            // val_Lex
+            // 
+            this.val_Lex.AutoSize = true;
+            this.val_Lex.ForeColor = System.Drawing.Color.Blue;
+            this.val_Lex.Location = new System.Drawing.Point(616, 213);
+            this.val_Lex.Name = "val_Lex";
+            this.val_Lex.Size = new System.Drawing.Size(403, 25);
+            this.val_Lex.TabIndex = 19;
+            this.val_Lex.Text = "[Si o No] pertenece al lenguaje de la ER ";
+            this.val_Lex.Click += new System.EventHandler(this.label6_Click);
+            // 
+            // val_Lexema
+            // 
+            this.val_Lexema.Location = new System.Drawing.Point(736, 151);
+            this.val_Lexema.Name = "val_Lexema";
+            this.val_Lexema.Size = new System.Drawing.Size(156, 48);
+            this.val_Lexema.TabIndex = 18;
+            this.val_Lexema.Text = "Validar";
+            this.val_Lexema.UseVisualStyleBackColor = true;
+            this.val_Lexema.Click += new System.EventHandler(this.val_Lexema_Click);
+            // 
+            // Lexema_Text
+            // 
+            this.Lexema_Text.BackColor = System.Drawing.SystemColors.ButtonHighlight;
+            this.Lexema_Text.Location = new System.Drawing.Point(662, 86);
+            this.Lexema_Text.Multiline = true;
+            this.Lexema_Text.Name = "Lexema_Text";
+            this.Lexema_Text.Size = new System.Drawing.Size(331, 52);
+            this.Lexema_Text.TabIndex = 17;
+            this.Lexema_Text.TextChanged += new System.EventHandler(this.Lexema_Text_TextChanged);
+            // 
+            // LExema
+            // 
+            this.LExema.AutoSize = true;
+            this.LExema.Location = new System.Drawing.Point(658, 51);
+            this.LExema.Name = "LExema";
+            this.LExema.Size = new System.Drawing.Size(95, 25);
+            this.LExema.TabIndex = 16;
+            this.LExema.Text = "Lexema:";
             // 
             // numEdosAFD
             // 
@@ -268,45 +308,6 @@ namespace Compiladores
             this.contextMenuStrip1.ImageScalingSize = new System.Drawing.Size(24, 24);
             this.contextMenuStrip1.Name = "contextMenuStrip1";
             this.contextMenuStrip1.Size = new System.Drawing.Size(61, 4);
-            // 
-            // LExema
-            // 
-            this.LExema.AutoSize = true;
-            this.LExema.Location = new System.Drawing.Point(658, 51);
-            this.LExema.Name = "LExema";
-            this.LExema.Size = new System.Drawing.Size(95, 25);
-            this.LExema.TabIndex = 16;
-            this.LExema.Text = "Lexema:";
-            // 
-            // Lexema_Text
-            // 
-            this.Lexema_Text.BackColor = System.Drawing.SystemColors.ButtonHighlight;
-            this.Lexema_Text.Location = new System.Drawing.Point(662, 86);
-            this.Lexema_Text.Multiline = true;
-            this.Lexema_Text.Name = "Lexema_Text";
-            this.Lexema_Text.Size = new System.Drawing.Size(331, 52);
-            this.Lexema_Text.TabIndex = 17;
-            this.Lexema_Text.TextChanged += new System.EventHandler(this.Lexema_Text_TextChanged);
-            // 
-            // val_Lexema
-            // 
-            this.val_Lexema.Location = new System.Drawing.Point(736, 151);
-            this.val_Lexema.Name = "val_Lexema";
-            this.val_Lexema.Size = new System.Drawing.Size(156, 48);
-            this.val_Lexema.TabIndex = 18;
-            this.val_Lexema.Text = "Validar";
-            this.val_Lexema.UseVisualStyleBackColor = true;
-            // 
-            // val_Lex
-            // 
-            this.val_Lex.AutoSize = true;
-            this.val_Lex.ForeColor = System.Drawing.Color.Blue;
-            this.val_Lex.Location = new System.Drawing.Point(616, 213);
-            this.val_Lex.Name = "val_Lex";
-            this.val_Lex.Size = new System.Drawing.Size(403, 25);
-            this.val_Lex.TabIndex = 19;
-            this.val_Lex.Text = "[Si o No] pertenece al lenguaje de la ER ";
-            this.val_Lex.Click += new System.EventHandler(this.label6_Click);
             // 
             // Form1
             // 

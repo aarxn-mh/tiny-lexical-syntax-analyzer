@@ -5,6 +5,7 @@ using System.Data;
 using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
+using System.Reflection.Emit;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -291,6 +292,41 @@ namespace Compiladores
 
         private void label6_Click(object sender, EventArgs e)
         {
+        }
+
+        private void val_Lexema_Click(object sender, EventArgs e)
+        {
+            if (afdActual == null)
+            {
+                MessageBox.Show(
+                    "Primero construir el AFD",
+                    "Advertencia",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+                return;
+            }
+
+            // Obtener el lexema del Textbox
+            string lexema = Lexema_Text.Text;
+
+       
+            validaLexema validador = new validaLexema();
+
+            // Validar el lexema 
+            bool resultado = validador.validar(lexema, afdActual);
+
+           
+            if (resultado)
+            {
+                val_Lex.Text = "Sí pertenece al lenguaje de la ER";
+                val_Lex.ForeColor = System.Drawing.Color.Green;
+            }
+            else
+            {
+                val_Lex.Text = "No pertenece al lenguaje de la ER";
+                val_Lex.ForeColor = System.Drawing.Color.Red;
+            }
         }
     }
 }
