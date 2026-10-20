@@ -307,15 +307,12 @@ namespace Compiladores
                 return;
             }
 
-            // Obtener el lexema del Textbox
             string lexema = Lexema_Text.Text;
 
-       
             validaLexema validador = new validaLexema();
 
             // Validar el lexema 
             bool resultado = validador.validar(lexema, afdActual);
-
            
             if (resultado)
             {
