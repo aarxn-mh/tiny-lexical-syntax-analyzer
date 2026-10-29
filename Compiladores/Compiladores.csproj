@@ -46,6 +46,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Analizadorlexico.cs" />
     <Compile Include="ConstruirAFD.cs" />
     <Compile Include="ConstruirAFN.cs" />
     <Compile Include="ConversionPosfija.cs" />

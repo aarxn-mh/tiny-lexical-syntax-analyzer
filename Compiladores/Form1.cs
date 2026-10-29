@@ -325,5 +325,16 @@ namespace Compiladores
                 val_Lex.ForeColor = System.Drawing.Color.Red;
             }
         }
+
+        private void button1_Click_3(object sender, EventArgs e)
+        {
+            dataGridView3.Columns.Clear();
+            dataGridView3.Columns.Add("Token", "Nombre del token");
+            dataGridView3.Columns.Add("Lexema", "Lexema");
+            dataGridView3.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+            foreach (var t in new AnalizadorLexico().Clasificar(textBox2.Text))
+                dataGridView3.Rows.Add(t.Nombre, t.Lexema);
+        }
     }
 }
