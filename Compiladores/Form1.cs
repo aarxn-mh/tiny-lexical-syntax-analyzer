@@ -328,9 +328,20 @@ namespace Compiladores
 
         private void button1_Click_3(object sender, EventArgs e)
         {
+            string erId = Regex.Replace(textBox3.Text, @"\s+", "");
+            string erNum = Regex.Replace(textBox4.Text, @"\s+", "");
+            if (erId == "" || erNum == "")
+            {
+                MessageBox.Show("Captura las ER de identificador y número", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             var analizador = new AnalizadorLexico();
-                 if (!analizador.Configurar(Regex.Replace(textBox3.Text, @"\s+", ""), Regex.Replace(textBox4.Text, @"\s+", "")))
-                 return;
+            if (!analizador.Configurar(erId, erNum))
+            {
+                MessageBox.Show("Alguna ER no es válida", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             dataGridView3.Columns.Clear();
             dataGridView3.Columns.Add("Token", "Nombre del token");
             dataGridView3.Columns.Add("Lexema", "Lexema");
@@ -338,6 +349,14 @@ namespace Compiladores
 
             foreach (var t in analizador.Clasificar(textBox2.Text))
                 dataGridView3.Rows.Add(t.Nombre, t.Lexema);
+
+
+            foreach (TokenLexico t in analizador.Clasificar(textBox2.Text))
+            {
+                int fila = dataGridView3.Rows.Add(t.Nombre, t.Lexema);
+                if (t.EsError)
+                    dataGridView3.Rows[fila].DefaultCellStyle.ForeColor = System.Drawing.Color.Red;
+            }
         }
     }
 }
