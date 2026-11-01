@@ -347,10 +347,7 @@ namespace Compiladores
             dataGridView3.Columns.Add("Lexema", "Lexema");
             dataGridView3.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
 
-            foreach (var t in analizador.Clasificar(textBox2.Text))
-                dataGridView3.Rows.Add(t.Nombre, t.Lexema);
-
-
+           
             foreach (TokenLexico t in analizador.Clasificar(textBox2.Text))
             {
                 int fila = dataGridView3.Rows.Add(t.Nombre, t.Lexema);

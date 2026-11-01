@@ -1,6 +1,7 @@
 ﻿using Compiladores;
+using System;
 using System.Collections.Generic;
-
+using System.Linq;
 internal class TokenLexico { 
     public string Nombre, Lexema;
     public bool EsError;
@@ -19,12 +20,16 @@ internal class AnalizadorLexico
         {'(',"PAR_IZQUIERDO"},{')',"PAR_DERECHO"},{';',"PUNTO_Y_COMA"}
     };
 
-    private TokenLexico Error(string lexema)
-    {
-        return new TokenLexico { Nombre = "ERROR LÉXICO", Lexema = lexema, EsError = true };
-    }
+    private TokenLexico Error(string lexema, int pos, string src)
+ {
+     int linea = src.Take(pos).Count(ch => ch == '\n') + 1;
+     int col = pos - (src.LastIndexOf('\n', Math.Max(pos - 1, 0)) + 1) + 1;
+     return new TokenLexico {
+         Nombre = $"ERROR LÉXICO (línea {linea}, col {col})",
+         Lexema = lexema, EsError = true };
+ }
 
-    public bool Configurar(string erId, string erNum)
+public bool Configurar(string erId, string erNum)
     {
          identificador = ReconocedorAFD.Desde(erId);
          numero = ReconocedorAFD.Desde(erNum);
@@ -55,7 +60,7 @@ internal class AnalizadorLexico
                     tokens.Add(new TokenLexico { Nombre = "NUMERO", Lexema = w });
                 }
                 else// else para palabra invalida
-                    tokens.Add(Error(w));
+                    tokens.Add(Error(w, i, src));
                 i = j; continue;
             }
             if (c == ':' && i + 1 < src.Length && src[i + 1] == '=')
@@ -68,33 +73,45 @@ internal class AnalizadorLexico
             while (k < src.Length && !char.IsWhiteSpace(src[k]) && !char.IsLetterOrDigit(src[k]) && !simbolos.ContainsKey(src[k]) && !(src[k] == ':' && k + 1 < src.Length && src[k + 1] == '=')) k++;
             if (k == i) 
                 k = i + 1;
-            tokens.Add(Error(src.Substring(i, k - i)));
+            tokens.Add(Error(src.Substring(i, k - i), i, src));
             i = k;
         }
         return tokens;
     }
     internal class ReconocedorAFD
     {
-        private ConstruccionAFD afd;
+        private Dictionary<int, Dictionary<char, int>> delta = new Dictionary<int, Dictionary<char, int>>();
+        private HashSet<int> finales = new HashSet<int>();
+        private int inicial;
 
         public static ReconocedorAFD Desde(string er)
         {
             string posfija = new ConversionPosfija().procesarExpRegular(er);
-            if (string.IsNullOrEmpty(posfija)) 
-                return null;
-
+            if (string.IsNullOrEmpty(posfija)) return null;
             var afn = new ConstruccionAFN();
-            if (!afn.ConstruirDesdePosfija(posfija)) 
-                return null;
-
+            if (!afn.ConstruirDesdePosfija(posfija)) return null;
             var afd = new ConstruccionAFD();
             afd.ConstruirDesdeAFN(afn);
-            return new ReconocedorAFD { afd = afd };
+
+            var r = new ReconocedorAFD { inicial = afd.EstadoInicial };
+            foreach (var e in afd.Estados) if (e.EsFinal) r.finales.Add(e.Id);
+            foreach (var t in afd.Transiciones)
+            {
+                if (!r.delta.ContainsKey(t.Origen)) r.delta[t.Origen] = new Dictionary<char, int>();
+                r.delta[t.Origen][t.Simbolo] = t.Destino;
+            }
+            return r;
         }
 
         public bool Acepta(string s)
         {
-            return s.Length > 0 && new validaLexema().validar(s, afd);
+            if (s.Length == 0) return false;          // caso borde: la cadena vacía nunca es token
+            int q = inicial;
+            foreach (char c in s)
+            {
+                if (!delta.TryGetValue(q, out var m) || !m.TryGetValue(c, out q)) return false;
+            }
+            return finales.Contains(q);
         }
     }
 }
