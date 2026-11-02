@@ -45,10 +45,10 @@ public bool Configurar(string erId, string erNum)
             char c = src[i];
             if (char.IsWhiteSpace(c)) { i++; continue; }
 
-            if (char.IsLetterOrDigit(c))
+            if (EsCaracterPalabra(c))
             {
                 int j = i;
-                while (j < src.Length && char.IsLetterOrDigit(src[j])) j++;
+                while (j < src.Length && EsCaracterPalabra(src[j])) j++;
                 string w = src.Substring(i, j - i);
 
                 if (identificador.Acepta(w))
@@ -70,7 +70,7 @@ public bool Configurar(string erId, string erNum)
             { tokens.Add(new TokenLexico { Nombre = n, Lexema = c.ToString() }); i++; continue; }
 
             int k = i;
-            while (k < src.Length && !char.IsWhiteSpace(src[k]) && !char.IsLetterOrDigit(src[k]) && !simbolos.ContainsKey(src[k]) && !(src[k] == ':' && k + 1 < src.Length && src[k + 1] == '=')) k++;
+            while (k < src.Length && !char.IsWhiteSpace(src[k]) && !EsCaracterPalabra(src[k]) && !char.IsLetterOrDigit(src[k]) && !simbolos.ContainsKey(src[k]) && !(src[k] == ':' && k + 1 < src.Length && src[k + 1] == '=')) k++;
             if (k == i) 
                 k = i + 1;
             tokens.Add(Error(src.Substring(i, k - i), i, src));
@@ -113,5 +113,11 @@ public bool Configurar(string erId, string erNum)
             }
             return finales.Contains(q);
         }
+
+       
+    }
+    private static bool EsCaracterPalabra(char c)
+    {
+        return char.IsLetterOrDigit(c) || c == '_';
     }
 }

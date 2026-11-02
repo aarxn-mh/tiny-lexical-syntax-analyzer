@@ -150,7 +150,7 @@ namespace Compiladores
             this.dataGridView3.Name = "dataGridView3";
             this.dataGridView3.RowHeadersWidth = 51;
             this.dataGridView3.RowTemplate.Height = 24;
-            this.dataGridView3.Size = new System.Drawing.Size(464, 605);
+            this.dataGridView3.Size = new System.Drawing.Size(464, 628);
             this.dataGridView3.TabIndex = 26;
             // 
             // textBox3
