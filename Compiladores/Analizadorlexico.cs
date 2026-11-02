@@ -15,9 +15,9 @@ internal class AnalizadorLexico
 
     static readonly Dictionary<char, string> simbolos = new Dictionary<char, string>
     {
-        {'+',"SUMA"},{'-',"RESTA"},{'*',"MULTIPLICACION"},{'/',"DIVISION"},
-        {'=',"IGUAL"},{'<',"MENOR_QUE"},{'>',"MAYOR_QUE"},
-        {'(',"PAR_IZQUIERDO"},{')',"PAR_DERECHO"},{';',"PUNTO_Y_COMA"}
+        {'+',"+"},{'-',"-"},{'*',"*"},{'/',"/"},
+        { '=' ,"="},{'<',"<"},{'>',">"},
+        {'(',"("},{')',")"},{';',";"}
     };
 
     private TokenLexico Error(string lexema, int pos, string src)
@@ -25,7 +25,7 @@ internal class AnalizadorLexico
      int linea = src.Take(pos).Count(ch => ch == '\n') + 1;
      int col = pos - (src.LastIndexOf('\n', Math.Max(pos - 1, 0)) + 1) + 1;
      return new TokenLexico {
-         Nombre = $"ERROR LÉXICO (línea {linea}, col {col})",
+         Nombre = "ERROR",
          Lexema = lexema, EsError = true };
  }
 
@@ -59,12 +59,12 @@ public bool Configurar(string erId, string erNum)
                 {
                     tokens.Add(new TokenLexico { Nombre = "NUMERO", Lexema = w });
                 }
-                else// else para palabra invalida
+                else
                     tokens.Add(Error(w, i, src));
                 i = j; continue;
             }
             if (c == ':' && i + 1 < src.Length && src[i + 1] == '=')
-            { tokens.Add(new TokenLexico { Nombre = "ASIGNACION", Lexema = ":=" }); i += 2; continue; }
+            { tokens.Add(new TokenLexico { Nombre = ":=", Lexema = ":=" }); i += 2; continue; }
 
             if (simbolos.TryGetValue(c, out string n))
             { tokens.Add(new TokenLexico { Nombre = n, Lexema = c.ToString() }); i++; continue; }
@@ -105,7 +105,7 @@ public bool Configurar(string erId, string erNum)
 
         public bool Acepta(string s)
         {
-            if (s.Length == 0) return false;          // caso borde: la cadena vacía nunca es token
+            if (s.Length == 0) return false;          
             int q = inicial;
             foreach (char c in s)
             {
