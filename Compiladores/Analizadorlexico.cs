@@ -10,8 +10,7 @@ internal class TokenLexico {
 internal class AnalizadorLexico
 {
     private ReconocedorAFD identificador, numero;
-    static readonly HashSet<string> reservadas = new HashSet<string>
-        { "if","then","else","end","repeat","until","read","write" };
+    static readonly HashSet<string> reservadas = new HashSet<string>{ "if","then","else","end","repeat","until","read","write" };
 
     static readonly Dictionary<char, string> simbolos = new Dictionary<char, string>
     {

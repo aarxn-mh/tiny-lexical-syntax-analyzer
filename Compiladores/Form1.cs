@@ -55,8 +55,12 @@ namespace Compiladores
             dataGridView2.Rows.Add(":");
             dataGridView2.Rows.Add("n");
 
+            dataGridView3.Columns.Add("Lexema", "Lexema");
+            dataGridView3.Columns.Add("Token", "Nombre del token");
+
             dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView2.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dataGridView3.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         }
 
         // Convertir expresión regular a posfija
@@ -92,11 +96,8 @@ namespace Compiladores
             {
                 llenarTablaTransiciones(afnActual);
 
-                numEstados.Text =
-                    afnActual.NumeroDeEstados().ToString();
-
-                numTransEp.Text =
-                    afnActual.ContarTransicionesEpsilon().ToString();
+                numEstados.Text = afnActual.NumeroDeEstados().ToString();
+                numTransEp.Text = afnActual.ContarTransicionesEpsilon().ToString();
 
                 // Invalidar el AFD anterior
                 afdActual = null;
@@ -343,16 +344,17 @@ namespace Compiladores
             }
 
             dataGridView3.Columns.Clear();
-            dataGridView3.Columns.Add("Token", "Nombre del token");
             dataGridView3.Columns.Add("Lexema", "Lexema");
+            dataGridView3.Columns.Add("Token", "Nombre del token");
             dataGridView3.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-
            
             foreach (TokenLexico t in analizador.Clasificar(textBox2.Text))
             {
-                int fila = dataGridView3.Rows.Add(t.Nombre, t.Lexema);
+                int fila = dataGridView3.Rows.Add(t.Lexema, t.Nombre);
                 if (t.EsError)
                     dataGridView3.Rows[fila].DefaultCellStyle.ForeColor = System.Drawing.Color.Red;
+                else 
+                    dataGridView3.Rows[fila].Cells["Token"].Style.ForeColor = System.Drawing.Color.Green;
             }
         }
     }
