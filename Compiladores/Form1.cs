@@ -27,6 +27,11 @@ namespace Compiladores
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            // Escala fija para la ventana 
+            this.Width = 1442; 
+            this.Height = 750; 
+            this.AutoScaleMode = AutoScaleMode.None;
+
             dataGridView1.Columns.Clear();
             dataGridView1.Rows.Clear();
 
