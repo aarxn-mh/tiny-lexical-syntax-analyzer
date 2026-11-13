@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+
 internal class TokenLexico { 
     public string Nombre, Lexema;
     public bool EsError;
@@ -20,15 +21,14 @@ internal class AnalizadorLexico
     };
 
     private TokenLexico Error(string lexema, int pos, string src)
- {
-     int linea = src.Take(pos).Count(ch => ch == '\n') + 1;
-     int col = pos - (src.LastIndexOf('\n', Math.Max(pos - 1, 0)) + 1) + 1;
-     return new TokenLexico {
-         Nombre = "ERROR",
-         Lexema = lexema, EsError = true };
- }
+    {
+        return new TokenLexico {
+            Nombre = "ERROR",
+            Lexema = lexema, EsError = true 
+        };
+    }
 
-public bool Configurar(string erId, string erNum)
+    public bool Configurar(string erId, string erNum)
     {
          identificador = ReconocedorAFD.Desde(erId);
          numero = ReconocedorAFD.Desde(erNum);
@@ -42,12 +42,17 @@ public bool Configurar(string erId, string erNum)
         while (i < src.Length)
         {
             char c = src[i];
-            if (char.IsWhiteSpace(c)) { i++; continue; }
+            if (char.IsWhiteSpace(c)) { 
+                i++; 
+                continue; 
+            }
 
             if (EsCaracterPalabra(c))
             {
                 int j = i;
-                while (j < src.Length && EsCaracterPalabra(src[j])) j++;
+                while (j < src.Length && EsCaracterPalabra(src[j])) 
+                    j++;
+                // Obtenemos toda la palabra
                 string w = src.Substring(i, j - i);
 
                 if (identificador.Acepta(w))
@@ -60,16 +65,30 @@ public bool Configurar(string erId, string erNum)
                 }
                 else
                     tokens.Add(Error(w, i, src));
-                i = j; continue;
+                i = j; 
+                continue;
             }
+
             if (c == ':' && i + 1 < src.Length && src[i + 1] == '=')
-            { tokens.Add(new TokenLexico { Nombre = ":=", Lexema = ":=" }); i += 2; continue; }
+            { 
+                tokens.Add(new TokenLexico { Nombre = ":=", Lexema = ":=" }); 
+                i += 2; 
+                continue; 
+            }
 
             if (simbolos.TryGetValue(c, out string n))
-            { tokens.Add(new TokenLexico { Nombre = n, Lexema = c.ToString() }); i++; continue; }
+            { 
+                tokens.Add(new TokenLexico { Nombre = n, Lexema = c.ToString() }); 
+                i++; 
+                continue; 
+            }
 
+            // Caracteres invalidos
             int k = i;
-            while (k < src.Length && !char.IsWhiteSpace(src[k]) && !EsCaracterPalabra(src[k]) && !char.IsLetterOrDigit(src[k]) && !simbolos.ContainsKey(src[k]) && !(src[k] == ':' && k + 1 < src.Length && src[k + 1] == '=')) k++;
+            while (k < src.Length && !char.IsWhiteSpace(src[k]) && !EsCaracterPalabra(src[k]) && !simbolos.ContainsKey(src[k]) && !(src[k] == ':' && k + 1 < src.Length && src[k + 1] == '=')){
+                k++;
+            }
+            // Garantizamos minimo un caracter
             if (k == i) 
                 k = i + 1;
             tokens.Add(Error(src.Substring(i, k - i), i, src));
@@ -93,10 +112,15 @@ public bool Configurar(string erId, string erNum)
             afd.ConstruirDesdeAFN(afn);
 
             var r = new ReconocedorAFD { inicial = afd.EstadoInicial };
-            foreach (var e in afd.Estados) if (e.EsFinal) r.finales.Add(e.Id);
+            foreach (var e in afd.Estados) 
+                if (e.EsFinal) 
+                    r.finales.Add(e.Id);
             foreach (var t in afd.Transiciones)
             {
-                if (!r.delta.ContainsKey(t.Origen)) r.delta[t.Origen] = new Dictionary<char, int>();
+                if (!r.delta.ContainsKey(t.Origen)) 
+                    r.delta[t.Origen] = new Dictionary<char, int>();
+                // 0 -- a --> 1
+                // delta[0][a] = 1
                 r.delta[t.Origen][t.Simbolo] = t.Destino;
             }
             return r;
@@ -108,12 +132,14 @@ public bool Configurar(string erId, string erNum)
             int q = inicial;
             foreach (char c in s)
             {
-                if (!delta.TryGetValue(q, out var m) || !m.TryGetValue(c, out q)) return false;
+                //  No existe una transicion con eese caracter
+                if (!delta.TryGetValue(q, out var m) || !m.TryGetValue(c, out q)) 
+                    return false;
             }
             return finales.Contains(q);
         }
 
-       
+ 
     }
     private static bool EsCaracterPalabra(char c)
     {

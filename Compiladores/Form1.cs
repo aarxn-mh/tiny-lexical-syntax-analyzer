@@ -29,7 +29,7 @@ namespace Compiladores
         {
             // Escala fija para la ventana 
             this.Width = 1442; 
-            this.Height = 750; 
+            this.Height = 770; 
             this.AutoScaleMode = AutoScaleMode.None;
 
             dataGridView1.Columns.Clear();
@@ -63,9 +63,21 @@ namespace Compiladores
             dataGridView3.Columns.Add("Lexema", "Lexema");
             dataGridView3.Columns.Add("Token", "Nombre del token");
 
+            dataGridView4.Columns.Add("Edo", "Edo");
+            dataGridView4.Columns.Add("", "");
+            dataGridView4.Columns.Add("", "");
+            dataGridView4.Columns.Add("", "");
+
+            dataGridView4.Rows.Add("I0");
+            dataGridView4.Rows.Add("I1");
+            dataGridView4.Rows.Add("I2");
+            dataGridView4.Rows.Add(":");
+            dataGridView4.Rows.Add("In");
+
             dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView2.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView3.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dataGridView4.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         }
 
         // Convertir expresión regular a posfija
