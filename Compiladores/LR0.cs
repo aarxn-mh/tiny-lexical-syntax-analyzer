@@ -147,5 +147,56 @@ namespace Compiladores
                 .Where(p => p.Izquierda == noTerminal)
                 .ToList();
         }
+
+        public HashSet<ElementoLR0> Cerradura(HashSet<ElementoLR0> I)
+        {
+            HashSet<ElementoLR0> J = new HashSet<ElementoLR0>(I);
+
+            bool cambio = true;
+
+            while (cambio)
+            {
+                cambio = false;
+
+                foreach (ElementoLR0 elemento in J.ToList())
+                {
+                    string simbolo = elemento.SiguienteSimbolo();
+
+                    if (simbolo == null || !NoTerminales.Contains(simbolo))
+                        continue;
+
+                    foreach (Produccion p in ProduccionesDe(simbolo))
+                    {
+                        ElementoLR0 nuevo = new ElementoLR0(p, 0);
+
+                        if (J.Add(nuevo))
+                            cambio = true;
+                    }
+                }
+            }
+
+            return J;
+        }
+
+        public HashSet<ElementoLR0> IrA(HashSet<ElementoLR0> I, string simbolo)
+        {
+            HashSet<ElementoLR0> J = new HashSet<ElementoLR0>();
+
+            foreach (ElementoLR0 elemento in I)
+            {
+                if (elemento.SiguienteSimbolo() == simbolo)
+                {
+                    ElementoLR0 nuevo = new ElementoLR0(
+                        elemento.Produccion,
+                        elemento.Punto + 1
+                    );
+
+                    J.Add(nuevo);
+                }
+            }
+
+            return Cerradura(J);
+        }
+
     }
 }
