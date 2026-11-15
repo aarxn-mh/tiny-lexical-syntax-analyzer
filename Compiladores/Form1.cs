@@ -19,10 +19,12 @@ namespace Compiladores
     {
         private ConstruccionAFN afnActual;
         private ConstruccionAFD afdActual;
+        private AutomataLR0 lr0Actual;
 
         public Form1()
         {
             InitializeComponent();
+            button2.Click += button2_Click;
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -374,5 +376,49 @@ namespace Compiladores
                     dataGridView3.Rows[fila].Cells["Token"].Style.ForeColor = System.Drawing.Color.Green;
             }
         }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            lr0Actual = new AutomataLR0();
+            lr0Actual.Construir();
+
+            llenarTablaLR0(lr0Actual);
+        }
+
+
+        private void llenarTablaLR0(AutomataLR0 automata)
+        {
+            dataGridView4.Columns.Clear();
+            dataGridView4.Rows.Clear();
+
+            dataGridView4.AutoSizeColumnsMode =
+                DataGridViewAutoSizeColumnsMode.None;
+
+            dataGridView4.Columns.Add("Edo", "Edo");
+
+            foreach (string simbolo in automata.Simbolos)
+            {
+                dataGridView4.Columns.Add(simbolo, simbolo);
+            }
+
+            for (int i = 0; i < automata.Estados.Count; i++)
+            {
+                List<string> fila = new List<string>();
+                fila.Add("I" + i);
+
+                foreach (string simbolo in automata.Simbolos)
+                {
+                    int destino;
+
+                    if (automata.Transiciones[i].TryGetValue(simbolo, out destino))
+                        fila.Add("I" + destino);
+                    else
+                        fila.Add(" ");
+                }
+
+                dataGridView4.Rows.Add(fila.ToArray());
+            }
+        }
+
     }
 }

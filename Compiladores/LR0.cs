@@ -199,4 +199,65 @@ namespace Compiladores
         }
 
     }
+
+    internal class AutomataLR0
+    {
+        public GramaticaLR0 Gramatica = new GramaticaLR0();
+
+        public List<HashSet<ElementoLR0>> Estados =
+            new List<HashSet<ElementoLR0>>();
+
+        public Dictionary<int, Dictionary<string, int>> Transiciones = new Dictionary<int, Dictionary<string, int>>();
+
+        public List<string> Simbolos = new List<string>();
+
+        public void Construir()
+        {
+            Estados.Clear();
+            Transiciones.Clear();
+
+            Simbolos = Gramatica.Terminales
+                .Union(Gramatica.NoTerminales)
+                .Where(s => s != "programa'")
+                .OrderBy(s => s)
+                .ToList();
+
+            HashSet<ElementoLR0> inicial = new HashSet<ElementoLR0>();
+
+            inicial.Add(new ElementoLR0(Gramatica.Producciones[0], 0));
+
+            Estados.Add(Gramatica.Cerradura(inicial));
+
+            Queue<int> pendientes = new Queue<int>();
+            pendientes.Enqueue(0);
+
+            while (pendientes.Count > 0)
+            {
+                int actual = pendientes.Dequeue();
+
+                Transiciones[actual] = new Dictionary<string, int>();
+
+                foreach (string simbolo in Simbolos)
+                {
+                    HashSet<ElementoLR0> destino =
+                        Gramatica.IrA(Estados[actual], simbolo);
+
+                    if (destino.Count == 0)
+                        continue;
+
+                    int id = Estados.FindIndex(e => e.SetEquals(destino));
+
+                    if (id == -1)
+                    {
+                        id = Estados.Count;
+                        Estados.Add(destino);
+                        pendientes.Enqueue(id);
+                    }
+
+                    Transiciones[actual][simbolo] = id;
+                }
+            }
+        }
+    }
+
 }
