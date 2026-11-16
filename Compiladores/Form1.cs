@@ -383,6 +383,7 @@ namespace Compiladores
             lr0Actual.Construir();
 
             llenarTablaLR0(lr0Actual);
+            mostrarEstadosLR0(lr0Actual);
         }
 
 
@@ -418,6 +419,35 @@ namespace Compiladores
 
                 dataGridView4.Rows.Add(fila.ToArray());
             }
+        }
+
+        private void mostrarEstadosLR0(AutomataLR0 automata)
+        {
+            List<string> contenido = new List<string>();
+
+            for (int i = 0; i < automata.Estados.Count; i++)
+            {
+                List<string> elementos = automata.Estados[i]
+                    .OrderBy(e => e.Produccion.Numero)
+                    .ThenBy(e => e.Punto)
+                    .Select(e => e.ToString())
+                    .ToList();
+
+                string estado = "I" + i + " = {\n    "
+                    + string.Join(",\n    ", elementos) + "\n}";
+
+                contenido.Add(estado);
+            }
+
+            label9.AutoSize = true;
+            label9.MaximumSize = new Size(1600, 0);
+            label9.Text = string.Join("\n\n", contenido);
+
+            label10.Visible = false;
+            label11.Visible = false;
+            label12.Visible = false;
+
+            tabPage5.AutoScroll = true;
         }
 
     }
