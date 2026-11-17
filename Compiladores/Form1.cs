@@ -392,8 +392,7 @@ namespace Compiladores
             dataGridView4.Columns.Clear();
             dataGridView4.Rows.Clear();
 
-            dataGridView4.AutoSizeColumnsMode =
-                DataGridViewAutoSizeColumnsMode.None;
+            dataGridView4.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
 
             dataGridView4.Columns.Add("Edo", "Edo");
 
@@ -419,6 +418,7 @@ namespace Compiladores
 
                 dataGridView4.Rows.Add(fila.ToArray());
             }
+            dataGridView4.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
         }
 
         private void mostrarEstadosLR0(AutomataLR0 automata)
@@ -433,8 +433,7 @@ namespace Compiladores
                     .Select(e => e.ToString())
                     .ToList();
 
-                string estado = "I" + i + " = {\n    "
-                    + string.Join(",\n    ", elementos) + "\n}";
+                string estado = "I" + i + " = {\n    " + string.Join(",\n    ", elementos) + "\n}";
 
                 contenido.Add(estado);
             }
