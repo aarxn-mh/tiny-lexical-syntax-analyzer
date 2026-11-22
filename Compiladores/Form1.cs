@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Reflection.Emit;
 using System.Text;
@@ -80,6 +81,62 @@ namespace Compiladores
             dataGridView2.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView3.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView4.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+
+            dataGridView5.Rows.Clear();
+            dataGridView5.Columns.Clear();
+
+            // Agregar columnas
+            dataGridView5.Columns.Add("Edo", "Edo");
+            dataGridView5.Columns.Add("a0", "a0");
+            dataGridView5.Columns.Add("a1", "a1");
+            dataGridView5.Columns.Add("puntos1", "...");
+            dataGridView5.Columns.Add("an", "an");
+
+            dataGridView5.Columns.Add("A1", "A1");
+            dataGridView5.Columns.Add("A2", "A2");
+            dataGridView5.Columns.Add("puntos2", "...");
+            dataGridView5.Columns.Add("An", "An");
+
+            // Agregar filas
+            dataGridView5.Rows.Add("0");
+            dataGridView5.Rows.Add("1");
+            dataGridView5.Rows.Add("2");
+            dataGridView5.Rows.Add(".");
+            dataGridView5.Rows.Add(".");
+            dataGridView5.Rows.Add(".");
+            dataGridView5.Rows.Add("n");
+
+            // Configuración visual
+            dataGridView5.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+            dataGridView5.RowHeadersVisible = false;
+            dataGridView5.AllowUserToAddRows = false;
+            dataGridView5.AllowUserToResizeRows = false;
+            dataGridView5.ReadOnly = true;
+
+            dataGridView5.BackgroundColor = Color.White;
+            dataGridView5.GridColor = Color.Black;
+            dataGridView5.BorderStyle = BorderStyle.None;
+
+            dataGridView5.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+
+            dataGridView5.ColumnHeadersHeight = 80;
+            dataGridView5.RowTemplate.Height = 45;
+
+            dataGridView5.EnableHeadersVisualStyles = false;
+
+            dataGridView5.ColumnHeadersDefaultCellStyle.BackColor = Color.White;
+            dataGridView5.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
+
+            dataGridView5.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+            dataGridView5.CellPainting -= DataGridView5_CellPainting;
+            dataGridView5.CellPainting += DataGridView5_CellPainting;
+
+            dataGridView5.Paint -= DataGridView5_Paint;
+            dataGridView5.Paint += DataGridView5_Paint;
+
         }
 
         // Convertir expresión regular a posfija
@@ -132,6 +189,69 @@ namespace Compiladores
             }
         }
 
+        private void DataGridView5_CellPainting(
+            object sender,
+            DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex != -1 || e.ColumnIndex < 0)
+                return;
+
+            Graphics g = e.Graphics;
+            Rectangle rect = e.CellBounds;
+
+            using (Pen pen = new Pen(Color.Black, 1))
+            using (StringFormat sf = new StringFormat())
+            using (Font fuente = new Font("Arial", 12, FontStyle.Bold))
+            {
+                sf.Alignment = StringAlignment.Center;
+                sf.LineAlignment = StringAlignment.Center;
+
+                g.FillRectangle(Brushes.White, rect);
+
+                if (e.ColumnIndex == 0)
+                {
+                    
+                    g.DrawRectangle( pen, rect.Left, rect.Top, rect.Width - 1, rect.Height - 1);
+
+                    g.DrawString("Edo", fuente, Brushes.Black, rect, sf);
+                }
+                else
+                {
+                    int mitad = rect.Top + rect.Height / 2;
+
+                    Rectangle inferior = new Rectangle(
+                        rect.Left,
+                        mitad,
+                        rect.Width,
+                        rect.Bottom - mitad
+                    );
+
+                    g.DrawLine(pen, rect.Left, mitad,
+                        rect.Right - 1, mitad);
+
+                    
+                    g.DrawLine(pen, rect.Right - 1, mitad,
+                        rect.Right - 1, rect.Bottom - 1);
+
+             
+                    g.DrawLine(pen, rect.Left, rect.Bottom - 1,
+                        rect.Right - 1, rect.Bottom - 1);
+
+         
+                    g.DrawString(
+                        dataGridView5.Columns[e.ColumnIndex].HeaderText,
+                        fuente,
+                        Brushes.Black,
+                        inferior,
+                        sf
+                    );
+                }
+            }
+
+            e.Handled = true;
+        }
+
+
         // Llenar tabla del AFN
         private void llenarTablaTransiciones(ConstruccionAFN construccion)
         {
@@ -179,6 +299,75 @@ namespace Compiladores
                 dataGridView1.Rows.Add(fila.ToArray());
             }
         }
+
+
+        private void DataGridView5_Paint(object sender, PaintEventArgs e)
+        {
+            DibujarEncabezadoGrupo(e.Graphics, 1, 4, "ACCIÓN");
+            DibujarEncabezadoGrupo(e.Graphics, 5, 8, "ir_A");
+        }
+
+        private void DibujarEncabezadoGrupo(
+            Graphics g,
+            int columnaInicio,
+            int columnaFin,
+            string texto)
+        {
+            Rectangle primera =
+                dataGridView5.GetCellDisplayRectangle(
+                    columnaInicio, -1, false);
+
+            Rectangle ultima =
+                dataGridView5.GetCellDisplayRectangle(
+                    columnaFin, -1, false);
+
+            Rectangle rect = new Rectangle(
+                primera.Left,
+                primera.Top,
+                ultima.Right - primera.Left,
+                primera.Height / 2
+            );
+
+            // Limitar el dibujo al área de encabezados
+            GraphicsState estado = g.Save();
+
+            Rectangle areaEncabezado = new Rectangle(
+                0,
+                0,
+                dataGridView5.ClientSize.Width,
+                dataGridView5.ColumnHeadersHeight
+            );
+
+            g.SetClip(areaEncabezado);
+            g.FillRectangle(Brushes.White, rect);
+
+            using (Pen pen = new Pen(Color.Black, 1))
+            using (Font fuente = new Font("Arial", 13, FontStyle.Bold))
+            using (StringFormat sf = new StringFormat())
+            {
+                sf.Alignment = StringAlignment.Center;
+                sf.LineAlignment = StringAlignment.Center;
+
+                g.DrawRectangle(
+                    pen,
+                    rect.Left,
+                    rect.Top,
+                    rect.Width - 1,
+                    rect.Height - 1
+                );
+
+                g.DrawString(
+                    texto,
+                    fuente,
+                    Brushes.Black,
+                    rect,
+                    sf
+                );
+            }
+
+            g.Restore(estado);
+        }
+
 
         // Obtener destinos de una transición del AFN
         private string celdaTransiciones(
@@ -449,5 +638,14 @@ namespace Compiladores
             tabPage5.AutoScroll = true;
         }
 
+        private void dataGridView5_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
+
+        private void dataGridView4_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
     }
 }
