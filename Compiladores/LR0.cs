@@ -69,6 +69,8 @@ namespace Compiladores
         public HashSet<string> Terminales = new HashSet<string>();
         public HashSet<string> NoTerminales = new HashSet<string>();
 
+        public Dictionary<string, HashSet<string>> Primero = new Dictionary<string, HashSet<string>>();
+
         public GramaticaLR0()
         {
             Agregar("programa'", "programa");
@@ -116,6 +118,55 @@ namespace Compiladores
             Agregar("factor", "identificador");
 
             CalcularSimbolos();
+            CargarPrimeros();
+        }
+
+        // Nuevo metodo para primeros
+        private void CargarPrimeros()
+        {
+            Primero.Clear();
+
+            // Primeros de los NO TERMINALES
+            Primero["programa'"] = new HashSet<string> { "if", "repeat", "identificador", "read", "write" };
+            Primero["programa"] = new HashSet<string> { "if", "repeat", "identificador", "read", "write" };
+            Primero["secuencia-sent"] = new HashSet<string> { "if", "repeat", "identificador", "read", "write" };
+            Primero["sentencia"] = new HashSet<string> { "if", "repeat", "identificador", "read", "write" };
+            Primero["sent-if"] = new HashSet<string> { "if" };
+            Primero["sent-repeat"] = new HashSet<string> { "repeat" };
+            Primero["sent-assign"] = new HashSet<string> { "identificador" };
+            Primero["sent-read"] = new HashSet<string> { "read" };
+            Primero["sent-write"] = new HashSet<string> { "write" };
+            Primero["exp"] = new HashSet<string> { "(", "numero", "identificador" };
+            Primero["op-comp"] = new HashSet<string> { "<", ">", "=" };
+            Primero["exp-simple"] = new HashSet<string> { "(", "numero", "identificador" };
+            Primero["opsuma"] = new HashSet<string> { "+", "-" };
+            Primero["term"] = new HashSet<string> { "(", "numero", "identificador" };
+            Primero["opmult"] = new HashSet<string> { "*", "/" };
+            Primero["factor"] = new HashSet<string> { "(", "numero", "identificador" };
+
+            // Primero de los TERMINALES
+            Primero["if"] = new HashSet<string> { "if" };
+            Primero["then"] = new HashSet<string> { "then" };
+            Primero["else"] = new HashSet<string> { "else" };
+            Primero["end"] = new HashSet<string> { "end" };
+            Primero["repeat"] = new HashSet<string> { "repeat" };
+            Primero["until"] = new HashSet<string> { "until" };
+            Primero["read"] = new HashSet<string> { "read" };
+            Primero["write"] = new HashSet<string> { "write" };
+            Primero["identificador"] = new HashSet<string> { "identificador" };
+            Primero["numero"] = new HashSet<string> { "numero" };
+
+            Primero["+"] = new HashSet<string> { "+" };
+            Primero["-"] = new HashSet<string> { "-" };
+            Primero["*"] = new HashSet<string> { "*" };
+            Primero["/"] = new HashSet<string> { "/" };
+            Primero["="] = new HashSet<string> { "=" };
+            Primero["<"] = new HashSet<string> { "<" };
+            Primero[">"] = new HashSet<string> { ">" };
+            Primero["("] = new HashSet<string> { "(" };
+            Primero[")"] = new HashSet<string> { ")" };
+            Primero[";"] = new HashSet<string> { ";" };
+            Primero[":="] = new HashSet<string> { ":=" };
         }
 
         private void Agregar(string izquierda, params string[] derecha)
