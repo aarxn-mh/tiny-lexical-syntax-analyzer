@@ -70,6 +70,7 @@ namespace Compiladores
         public HashSet<string> NoTerminales = new HashSet<string>();
 
         public Dictionary<string, HashSet<string>> Primero = new Dictionary<string, HashSet<string>>();
+        public Dictionary<string, HashSet<string>> Siguiente = new Dictionary<string, HashSet<string>>();
 
         public GramaticaLR0()
         {
@@ -118,13 +119,14 @@ namespace Compiladores
             Agregar("factor", "identificador");
 
             CalcularSimbolos();
-            CargarPrimeros();
+            CargarPrimeroYSiguientes();
         }
 
-        // Nuevo metodo para primeros
-        private void CargarPrimeros()
+        // Nuevo metodo para primeros y siguinets
+        private void CargarPrimeroYSiguientes()
         {
             Primero.Clear();
+            Siguiente.Clear();
 
             // Primeros de los NO TERMINALES
             Primero["programa'"] = new HashSet<string> { "if", "repeat", "identificador", "read", "write" };
@@ -167,6 +169,49 @@ namespace Compiladores
             Primero[")"] = new HashSet<string> { ")" };
             Primero[";"] = new HashSet<string> { ";" };
             Primero[":="] = new HashSet<string> { ":=" };
+
+
+            //Siguientes
+            Siguiente["programa'"] = new HashSet<string> { "$" };
+            Siguiente["programa"] = new HashSet<string> { "$" };
+            Siguiente["secuencia-sent"] = new HashSet<string> { "$", ";", "else", "end", "until" };
+            Siguiente["sentencia"] = new HashSet<string> { "$", ";", "else", "end", "until" };
+            Siguiente["sent-if"] = new HashSet<string> { "$", ";", "else", "end", "until" };
+            Siguiente["sent-repeat"] = new HashSet<string> { "$", ";", "else", "end", "until" };
+            Siguiente["sent-assign"] = new HashSet<string> { "$", ";", "else", "end", "until" };
+            Siguiente["sent-read"] = new HashSet<string> { "$", ";", "else", "end", "until" };
+            Siguiente["sent-write"] = new HashSet<string> { "$", ";", "else", "end", "until" };
+
+            Siguiente["exp"] =
+                new HashSet<string> { "$", ")", ";", "else", "end", "then", "until" };
+
+            Siguiente["op-comp"] =
+                new HashSet<string> { "(", "numero", "identificador" };
+
+            Siguiente["exp-simple"] =
+                new HashSet<string>
+                {
+                    "$", ")", "+", "-", ";", "<", ">", "=",
+                    "else", "end", "then", "until"
+                };
+
+            Siguiente["opsuma"] = new HashSet<string> { "(", "numero", "identificador" };
+
+            Siguiente["term"] =
+                new HashSet<string>
+                {
+                    "$", ")", "*", "+", "-", "/", ";", "<", ">", "=",
+                    "else", "end", "then", "until"
+                };
+
+            Siguiente["opmult"] = new HashSet<string> { "(", "numero", "identificador" };
+
+            Siguiente["factor"] =
+                new HashSet<string>
+                {
+                    "$", ")", "*", "+", "-", "/", ";", "<", ">", "=",
+                    "else", "end", "then", "until"
+                };
         }
 
         private void Agregar(string izquierda, params string[] derecha)
@@ -249,6 +294,143 @@ namespace Compiladores
             return Cerradura(J);
         }
 
+    }
+
+    internal class TablaAnalisisLR
+    {
+        public List<string> Terminales = new List<string>();
+        public List<string> NoTerminales = new List<string>();
+
+        public Dictionary<int, Dictionary<string, string>> Accion =
+            new Dictionary<int, Dictionary<string, string>>();
+
+        public Dictionary<int, Dictionary<string, int>> IrA =
+            new Dictionary<int, Dictionary<string, int>>();
+
+        public List<string> Conflictos = new List<string>();
+
+        public bool TieneConflictos
+        {
+            get { return Conflictos.Count > 0; }
+        }
+
+        public void Construir(AutomataLR0 automata)
+        {
+            Accion.Clear();
+            IrA.Clear();
+            Conflictos.Clear();
+
+            Terminales = automata.Gramatica.Terminales
+                .OrderBy(s => s)
+                .ToList();
+
+            Terminales.Add("$");
+
+            NoTerminales = automata.Gramatica.NoTerminales
+                .Where(s => s != "programa'")
+                .OrderBy(s => s)
+                .ToList();
+
+            for (int i = 0; i < automata.Estados.Count; i++)
+            {
+                Accion[i] = new Dictionary<string, string>();
+                IrA[i] = new Dictionary<string, int>();
+
+                foreach (string terminal in Terminales)
+                    Accion[i][terminal] = "error";
+
+                // DESPLAZAMIENTOS
+                foreach (string terminal in automata.Gramatica.Terminales)
+                {
+                    int destino;
+
+                    if (automata.Transiciones[i]
+                        .TryGetValue(terminal, out destino))
+                    {
+                        AsignarAccion(
+                            i,
+                            terminal,
+                            "d" + destino
+                        );
+                    }
+                }
+
+                // Ir_A CON NO TERMINALES
+                foreach (string noTerminal in NoTerminales)
+                {
+                    int destino;
+
+                    if (automata.Transiciones[i]
+                        .TryGetValue(noTerminal, out destino))
+                    {
+                        IrA[i][noTerminal] = destino;
+                    }
+                }
+
+                // REDUCCIONES Y ACEPTAR
+                foreach (ElementoLR0 elemento
+                         in automata.Estados[i])
+                {
+                    bool completo =
+                        elemento.Punto ==
+                        elemento.Produccion.Derecha.Count;
+
+                    if (!completo)
+                        continue;
+
+                    // programa' -> programa .
+                    if (elemento.Produccion.Numero == 0)
+                    {
+                        AsignarAccion(i, "$", "ac");
+                        continue;
+                    }
+
+                    string izquierda =
+                        elemento.Produccion.Izquierda;
+
+                    HashSet<string> siguientes =
+                        automata.Gramatica
+                        .Siguiente[izquierda];
+
+                    foreach (string terminal
+                             in siguientes)
+                    {
+                        AsignarAccion(
+                            i,
+                            terminal,
+                            "r" +
+                            elemento.Produccion.Numero
+                        );
+                    }
+                }
+            }
+        }
+
+        private void AsignarAccion(
+            int estado,
+            string terminal,
+            string nuevaAccion)
+        {
+            string anterior =
+                Accion[estado][terminal];
+
+            if (anterior != "error" &&
+                anterior != nuevaAccion)
+            {
+                Conflictos.Add(
+                    "Conflicto en ACCION[" +
+                    estado + ", " +
+                    terminal + "]: " +
+                    anterior + " / " +
+                    nuevaAccion
+                );
+
+                return;
+            }
+
+            Accion[estado][terminal] =
+                nuevaAccion;
+        }
     }
 
     internal class AutomataLR0
