@@ -181,37 +181,13 @@ namespace Compiladores
             Siguiente["sent-assign"] = new HashSet<string> { "$", ";", "else", "end", "until" };
             Siguiente["sent-read"] = new HashSet<string> { "$", ";", "else", "end", "until" };
             Siguiente["sent-write"] = new HashSet<string> { "$", ";", "else", "end", "until" };
-
-            Siguiente["exp"] =
-                new HashSet<string> { "$", ")", ";", "else", "end", "then", "until" };
-
-            Siguiente["op-comp"] =
-                new HashSet<string> { "(", "numero", "identificador" };
-
-            Siguiente["exp-simple"] =
-                new HashSet<string>
-                {
-                    "$", ")", "+", "-", ";", "<", ">", "=",
-                    "else", "end", "then", "until"
-                };
-
+            Siguiente["exp"] = new HashSet<string> { "$", ")", ";", "else", "end", "then", "until" };
+            Siguiente["op-comp"] = new HashSet<string> { "(", "numero", "identificador" };
+            Siguiente["exp-simple"] = new HashSet<string> { "$", ")", "+", "-", ";", "<", ">", "=", "else", "end", "then", "until" };
             Siguiente["opsuma"] = new HashSet<string> { "(", "numero", "identificador" };
-
-            Siguiente["term"] =
-                new HashSet<string>
-                {
-                    "$", ")", "*", "+", "-", "/", ";", "<", ">", "=",
-                    "else", "end", "then", "until"
-                };
-
+            Siguiente["term"] = new HashSet<string> { "$", ")", "*", "+", "-", "/", ";", "<", ">", "=", "else", "end", "then", "until" };
             Siguiente["opmult"] = new HashSet<string> { "(", "numero", "identificador" };
-
-            Siguiente["factor"] =
-                new HashSet<string>
-                {
-                    "$", ")", "*", "+", "-", "/", ";", "<", ">", "=",
-                    "else", "end", "then", "until"
-                };
+            Siguiente["factor"] = new HashSet<string> { "$", ")", "*", "+", "-", "/", ";", "<", ">", "=", "else", "end", "then", "until" };
         }
 
         private void Agregar(string izquierda, params string[] derecha)
@@ -301,11 +277,8 @@ namespace Compiladores
         public List<string> Terminales = new List<string>();
         public List<string> NoTerminales = new List<string>();
 
-        public Dictionary<int, Dictionary<string, string>> Accion =
-            new Dictionary<int, Dictionary<string, string>>();
-
-        public Dictionary<int, Dictionary<string, int>> IrA =
-            new Dictionary<int, Dictionary<string, int>>();
+        public Dictionary<int, Dictionary<string, string>> Accion = new Dictionary<int, Dictionary<string, string>>();
+        public Dictionary<int, Dictionary<string, int>> IrA = new Dictionary<int, Dictionary<string, int>>();
 
         public List<string> Conflictos = new List<string>();
 
@@ -339,23 +312,18 @@ namespace Compiladores
                 foreach (string terminal in Terminales)
                     Accion[i][terminal] = "error";
 
-                // DESPLAZAMIENTOS
+                // dezplazaminetos
                 foreach (string terminal in automata.Gramatica.Terminales)
                 {
                     int destino;
 
-                    if (automata.Transiciones[i]
-                        .TryGetValue(terminal, out destino))
+                    if (automata.Transiciones[i].TryGetValue(terminal, out destino))
                     {
-                        AsignarAccion(
-                            i,
-                            terminal,
-                            "d" + destino
-                        );
+                        AsignarAccion(i, terminal, "d" + destino);
                     }
                 }
 
-                // Ir_A CON NO TERMINALES
+                // Ir_A con no terminales
                 foreach (string noTerminal in NoTerminales)
                 {
                     int destino;
@@ -366,56 +334,14 @@ namespace Compiladores
                         IrA[i][noTerminal] = destino;
                     }
                 }
-
-                // REDUCCIONES Y ACEPTAR
-                foreach (ElementoLR0 elemento
-                         in automata.Estados[i])
-                {
-                    bool completo =
-                        elemento.Punto ==
-                        elemento.Produccion.Derecha.Count;
-
-                    if (!completo)
-                        continue;
-
-                    // programa' -> programa .
-                    if (elemento.Produccion.Numero == 0)
-                    {
-                        AsignarAccion(i, "$", "ac");
-                        continue;
-                    }
-
-                    string izquierda =
-                        elemento.Produccion.Izquierda;
-
-                    HashSet<string> siguientes =
-                        automata.Gramatica
-                        .Siguiente[izquierda];
-
-                    foreach (string terminal
-                             in siguientes)
-                    {
-                        AsignarAccion(
-                            i,
-                            terminal,
-                            "r" +
-                            elemento.Produccion.Numero
-                        );
-                    }
-                }
             }
         }
 
-        private void AsignarAccion(
-            int estado,
-            string terminal,
-            string nuevaAccion)
+        private void AsignarAccion(int estado, string terminal, string nuevaAccion)
         {
-            string anterior =
-                Accion[estado][terminal];
+            string anterior = Accion[estado][terminal];
 
-            if (anterior != "error" &&
-                anterior != nuevaAccion)
+            if (anterior != "error" && anterior != nuevaAccion)
             {
                 Conflictos.Add(
                     "Conflicto en ACCION[" +
@@ -428,8 +354,7 @@ namespace Compiladores
                 return;
             }
 
-            Accion[estado][terminal] =
-                nuevaAccion;
+            Accion[estado][terminal] = nuevaAccion;
         }
     }
 
