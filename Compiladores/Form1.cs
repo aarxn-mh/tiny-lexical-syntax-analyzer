@@ -37,8 +37,8 @@ namespace Compiladores
         private void Form1_Load(object sender, EventArgs e)
         {
             // Escala fija para la ventana 
-            this.Width = 1442; 
-            this.Height = 770; 
+            this.Width = 1442;
+            this.Height = 770;
             this.AutoScaleMode = AutoScaleMode.None;
 
             dataGridView1.Columns.Clear();
@@ -119,6 +119,7 @@ namespace Compiladores
             dataGridView5.RowHeadersVisible = false;
             dataGridView5.AllowUserToAddRows = false;
             dataGridView5.AllowUserToResizeRows = false;
+            dataGridView5.AllowUserToOrderColumns = false;
             dataGridView5.ReadOnly = true;
 
             dataGridView5.BackgroundColor = Color.White;
@@ -127,7 +128,7 @@ namespace Compiladores
 
             dataGridView5.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
 
-            dataGridView5.ColumnHeadersHeight = 80;
+            dataGridView5.ColumnHeadersHeight = 60;
             dataGridView5.RowTemplate.Height = 45;
 
             dataGridView5.EnableHeadersVisualStyles = false;
@@ -140,8 +141,17 @@ namespace Compiladores
             dataGridView5.CellPainting -= DataGridView5_CellPainting;
             dataGridView5.CellPainting += DataGridView5_CellPainting;
 
+            // Evitar que Paint vuelva a dibujar encima de CellPainting.
             dataGridView5.Paint -= DataGridView5_Paint;
-            dataGridView5.Paint += DataGridView5_Paint;
+
+            dataGridView5.Scroll -= DataGridView5_ActualizarEncabezado;
+            dataGridView5.Scroll += DataGridView5_ActualizarEncabezado;
+            dataGridView5.ColumnWidthChanged -= DataGridView5_ActualizarEncabezado;
+            dataGridView5.ColumnWidthChanged += DataGridView5_ActualizarEncabezado;
+            dataGridView5.SizeChanged -= DataGridView5_ActualizarEncabezado;
+            dataGridView5.SizeChanged += DataGridView5_ActualizarEncabezado;
+            dataGridView5.ColumnHeadersHeightChanged -= DataGridView5_ActualizarEncabezado;
+            dataGridView5.ColumnHeadersHeightChanged += DataGridView5_ActualizarEncabezado;
 
         }
 
@@ -195,6 +205,7 @@ namespace Compiladores
             }
         }
 
+        // Dibujar ambos niveles de encabezado en un solo evento.
         private void DataGridView5_CellPainting(
             object sender,
             DataGridViewCellPaintingEventArgs e)
@@ -202,56 +213,73 @@ namespace Compiladores
             if (e.RowIndex != -1 || e.ColumnIndex < 0)
                 return;
 
-            Graphics g = e.Graphics;
             Rectangle rect = e.CellBounds;
+            Rectangle visible = dataGridView5.GetCellDisplayRectangle(
+                e.ColumnIndex, -1, true);
 
-            using (Pen pen = new Pen(Color.Black, 1))
-            using (StringFormat sf = new StringFormat())
-            using (Font fuente = new Font("Arial", 12, FontStyle.Bold))
+            if (rect.Width <= 0 || rect.Height <= 0 ||
+                visible.Width <= 0 || visible.Height <= 0)
+                return;
+
+            Graphics g = e.Graphics;
+            GraphicsState estado = g.Save();
+
+            try
             {
-                sf.Alignment = StringAlignment.Center;
-                sf.LineAlignment = StringAlignment.Center;
+                // No sobrescribir el recorte original del repintado.
+                g.SetClip(e.ClipBounds, CombineMode.Intersect);
+                g.SetClip(visible, CombineMode.Intersect);
 
-                g.FillRectangle(Brushes.White, rect);
+                Font fuente = e.CellStyle.Font ?? dataGridView5.Font;
 
-                if (e.ColumnIndex == 0)
+                using (Pen pen = new Pen(Color.Black, 1))
+                using (StringFormat sf = new StringFormat())
                 {
-                    
-                    g.DrawRectangle( pen, rect.Left, rect.Top, rect.Width - 1, rect.Height - 1);
+                    sf.Alignment = StringAlignment.Center;
+                    sf.LineAlignment = StringAlignment.Center;
+                    sf.FormatFlags = StringFormatFlags.NoWrap;
+                    sf.Trimming = StringTrimming.EllipsisCharacter;
 
-                    g.DrawString("Edo", fuente, Brushes.Black, rect, sf);
+                    g.FillRectangle(Brushes.White, rect);
+
+                    if (e.ColumnIndex == 0)
+                    {
+                        g.DrawRectangle(pen, rect.Left, rect.Top,
+                            rect.Width - 1, rect.Height - 1);
+                        g.DrawString("Edo", fuente, Brushes.Black, rect, sf);
+                    }
+                    else
+                    {
+                        int mitad = rect.Top + rect.Height / 2;
+                        Rectangle inferior = new Rectangle(rect.Left, mitad,
+                            rect.Width, rect.Bottom - mitad);
+
+                        g.DrawRectangle(pen, inferior.Left, inferior.Top,
+                            inferior.Width - 1, inferior.Height - 1);
+
+                        g.DrawString(dataGridView5.Columns[e.ColumnIndex].HeaderText,
+                            fuente, Brushes.Black, inferior, sf);
+
+                        // Todas las celdas de un grupo comparten el mismo
+                        // rectangulo de titulo, pero solo pintan su parte visible.
+                        bool esAccion = e.ColumnIndex <= ultimaColumnaAccion;
+                        int inicio = esAccion ? 1 : primeraColumnaIrA;
+                        int fin = esAccion ? ultimaColumnaAccion : ultimaColumnaIrA;
+                        Rectangle grupo = ObtenerRectanguloGrupo(inicio, fin);
+
+                        if (grupo.Width > 0 && grupo.Height > 0)
+                        {
+                            g.DrawRectangle(pen, grupo.Left, grupo.Top,
+                                grupo.Width - 1, grupo.Height - 1);
+                            g.DrawString(esAccion ? "ACCIÓN" : "Ir_A",
+                                fuente, Brushes.Black, grupo, sf);
+                        }
+                    }
                 }
-                else
-                {
-                    int mitad = rect.Top + rect.Height / 2;
-
-                    Rectangle inferior = new Rectangle(
-                        rect.Left,
-                        mitad,
-                        rect.Width,
-                        rect.Bottom - mitad
-                    );
-
-                    g.DrawLine(pen, rect.Left, mitad,
-                        rect.Right - 1, mitad);
-
-                    
-                    g.DrawLine(pen, rect.Right - 1, mitad,
-                        rect.Right - 1, rect.Bottom - 1);
-
-             
-                    g.DrawLine(pen, rect.Left, rect.Bottom - 1,
-                        rect.Right - 1, rect.Bottom - 1);
-
-         
-                    g.DrawString(
-                        dataGridView5.Columns[e.ColumnIndex].HeaderText,
-                        fuente,
-                        Brushes.Black,
-                        inferior,
-                        sf
-                    );
-                }
+            }
+            finally
+            {
+                g.Restore(estado);
             }
 
             e.Handled = true;
@@ -307,92 +335,39 @@ namespace Compiladores
         }
 
 
-        private void DataGridView5_Paint(
-      object sender,
-      PaintEventArgs e)
+        // Se conserva por compatibilidad si el Designer lo referencia.
+        // Ya no se usa para dibujar: todo el encabezado se pinta en CellPainting.
+        private void DataGridView5_Paint(object sender, PaintEventArgs e)
         {
-            if (ultimaColumnaAccion >= 1)
-            {
-                DibujarEncabezadoGrupo(
-                    e.Graphics,
-                    1,
-                    ultimaColumnaAccion,
-                    "ACCIÓN"
-                );
-            }
-
-            if (primeraColumnaIrA >= 1 &&
-                ultimaColumnaIrA >=
-                primeraColumnaIrA)
-            {
-                DibujarEncabezadoGrupo(
-                    e.Graphics,
-                    primeraColumnaIrA,
-                    ultimaColumnaIrA,
-                    "ir_A"
-                );
-            }
         }
 
-        private void DibujarEncabezadoGrupo(
-            Graphics g,
-            int columnaInicio,
-            int columnaFin,
-            string texto)
+        private Rectangle ObtenerRectanguloGrupo(int inicio, int fin)
         {
-            Rectangle primera =
-                dataGridView5.GetCellDisplayRectangle(
-                    columnaInicio, -1, false);
+            Rectangle grupo = Rectangle.Empty;
+            fin = Math.Min(fin, dataGridView5.Columns.Count - 1);
 
-            Rectangle ultima =
-                dataGridView5.GetCellDisplayRectangle(
-                    columnaFin, -1, false);
-
-            Rectangle rect = new Rectangle(
-                primera.Left,
-                primera.Top,
-                ultima.Right - primera.Left,
-                primera.Height / 2
-            );
-
-            // Limitar el dibujo al área de encabezados
-            GraphicsState estado = g.Save();
-
-            Rectangle areaEncabezado = new Rectangle(
-                0,
-                0,
-                dataGridView5.ClientSize.Width,
-                dataGridView5.ColumnHeadersHeight
-            );
-
-            g.SetClip(areaEncabezado);
-            g.FillRectangle(Brushes.White, rect);
-
-            using (Pen pen = new Pen(Color.Black, 1))
-            using (Font fuente = new Font("Arial", 13, FontStyle.Bold))
-            using (StringFormat sf = new StringFormat())
+            for (int i = Math.Max(1, inicio); i <= fin; i++)
             {
-                sf.Alignment = StringAlignment.Center;
-                sf.LineAlignment = StringAlignment.Center;
+                if (!dataGridView5.Columns[i].Displayed)
+                    continue;
 
-                g.DrawRectangle(
-                    pen,
-                    rect.Left,
-                    rect.Top,
-                    rect.Width - 1,
-                    rect.Height - 1
-                );
+                Rectangle r = dataGridView5.GetCellDisplayRectangle(i, -1, true);
 
-                g.DrawString(
-                    texto,
-                    fuente,
-                    Brushes.Black,
-                    rect,
-                    sf
-                );
+                if (r.Width <= 0 || r.Height <= 0)
+                    continue;
+
+                r.Height /= 2;
+
+                grupo = grupo.IsEmpty ? r : Rectangle.Union(grupo, r);
             }
 
-            g.Restore(estado);
+            return grupo;
+        }
+
+        // Al cambiar la zona visible, volver a pintar el encabezado completo.
+        private void DataGridView5_ActualizarEncabezado(object sender, EventArgs e)
+        {
+            dataGridView5.Invalidate();
         }
 
 
@@ -549,7 +524,7 @@ namespace Compiladores
 
             // Validar el lexema 
             bool resultado = validador.validar(lexema, afdActual);
-           
+
             if (resultado)
             {
                 val_Lex.Text = "Sí pertenece al lenguaje de la ER";
@@ -582,29 +557,25 @@ namespace Compiladores
             dataGridView3.Columns.Add("Lexema", "Lexema");
             dataGridView3.Columns.Add("Token", "Nombre del token");
             dataGridView3.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-           
+
             foreach (TokenLexico t in analizador.Clasificar(textBox2.Text))
             {
                 int fila = dataGridView3.Rows.Add(t.Lexema, t.Nombre);
                 if (t.EsError)
                     dataGridView3.Rows[fila].DefaultCellStyle.ForeColor = System.Drawing.Color.Red;
-                else 
+                else
                     dataGridView3.Rows[fila].Cells["Token"].Style.ForeColor = System.Drawing.Color.Green;
             }
         }
 
-        private void button2_Click(
-      object sender,
-      EventArgs e)
+        private void button2_Click(object sender, EventArgs e)
         {
-            // 1. Construir colección y autómata LR(0)
             lr0Actual = new AutomataLR0();
             lr0Actual.Construir();
 
             llenarTablaLR0(lr0Actual);
             mostrarEstadosLR0(lr0Actual);
 
-            // 2. Construir tabla de análisis sintáctico
             tablaLRActual = new TablaAnalisisLR();
             tablaLRActual.Construir(lr0Actual);
 
@@ -613,30 +584,13 @@ namespace Compiladores
             // Comprobaciones
             if (lr0Actual.Estados.Count != 51)
             {
-                MessageBox.Show(
-                    "La colección LR(0) generó " +
-                    lr0Actual.Estados.Count +
-                    " estados; se esperaban 51.",
-                    "Advertencia",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning
-                );
+                MessageBox.Show("La colección LR(0) generó " + lr0Actual.Estados.Count + " estados; se esperaban 51.", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             else if (tablaLRActual.TieneConflictos)
             {
-                MessageBox.Show(
-                    "Se encontraron conflictos:\n\n" +
-                    string.Join(
-                        "\n",
-                        tablaLRActual.Conflictos
-                    ),
-                    "Conflictos LR",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning
-                );
+                MessageBox.Show("Se encontraron conflictos:\n\n" + string.Join("\n", tablaLRActual.Conflictos), "Conflictos LR", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
-
 
         private void llenarTablaLR0(AutomataLR0 automata)
         {
@@ -671,9 +625,6 @@ namespace Compiladores
             }
             dataGridView4.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
 
-            dataGridView5.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
-
-            dataGridView5.ColumnHeadersHeight = 60;
         }
 
         private void mostrarEstadosLR0(AutomataLR0 automata)
@@ -704,103 +655,68 @@ namespace Compiladores
             tabPage5.AutoScroll = true;
         }
 
-        private void llenarTablaAnalisisLR(
-    TablaAnalisisLR tabla)
+        private void llenarTablaAnalisisLR(TablaAnalisisLR tabla)
         {
+            // Evitar el recalculo de anchos mientras se agregan las columnas.
+            dataGridView5.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
             dataGridView5.Columns.Clear();
             dataGridView5.Rows.Clear();
 
-            dataGridView5.Columns.Add(
-                "Edo",
-                "Edo"
-            );
+            dataGridView5.Columns.Add("Edo", "Edo");
 
             // ACCIÓN
-            for (int i = 0;
-                 i < tabla.Terminales.Count;
-                 i++)
+            for (int i = 0; i < tabla.Terminales.Count; i++)
             {
-                dataGridView5.Columns.Add(
-                    "accion_" + i,
-                    tabla.Terminales[i]
-                );
+                dataGridView5.Columns.Add("accion_" + i, tabla.Terminales[i]);
             }
 
-            ultimaColumnaAccion =
-                tabla.Terminales.Count;
+            ultimaColumnaAccion = tabla.Terminales.Count;
 
             // Ir_A
-            primeraColumnaIrA =
-                ultimaColumnaAccion + 1;
+            primeraColumnaIrA = ultimaColumnaAccion + 1;
 
-            for (int i = 0;
-                 i < tabla.NoTerminales.Count;
-                 i++)
+            for (int i = 0; i < tabla.NoTerminales.Count; i++)
             {
-                dataGridView5.Columns.Add(
-                    "ira_" + i,
-                    tabla.NoTerminales[i]
-                );
+                dataGridView5.Columns.Add("ira_" + i, tabla.NoTerminales[i]);
             }
 
-            ultimaColumnaIrA =
-                primeraColumnaIrA +
-                tabla.NoTerminales.Count - 1;
+            ultimaColumnaIrA = primeraColumnaIrA + tabla.NoTerminales.Count - 1;
 
             // Estados 0 ... 50
-            for (int estado = 0;
-                 estado < lr0Actual.Estados.Count;
-                 estado++)
+            for (int estado = 0; estado < lr0Actual.Estados.Count; estado++)
             {
-                List<string> fila =
-                    new List<string>();
+                List<string> fila = new List<string>();
 
                 fila.Add(estado.ToString());
 
-                foreach (
-                    string terminal
-                    in tabla.Terminales)
+                foreach (string terminal in tabla.Terminales)
                 {
-                    string accion =
-                        tabla.Accion[estado][terminal];
+                    string accion = tabla.Accion[estado][terminal];
 
                     // Error se representa vacío
-                    fila.Add(
-                        accion == "error"
-                            ? ""
-                            : accion
-                    );
+                    fila.Add(accion == "error" ? "" : accion);
                 }
 
-                foreach (
-                    string noTerminal
-                    in tabla.NoTerminales)
+                foreach (string noTerminal in tabla.NoTerminales)
                 {
                     int destino;
 
-                    if (tabla.IrA[estado]
-                        .TryGetValue(
-                            noTerminal,
-                            out destino))
+                    if (tabla.IrA[estado].TryGetValue(noTerminal, out destino))
                     {
-                        fila.Add(
-                            destino.ToString()
-                        );
+                        fila.Add(destino.ToString());
                     }
                     else
                     {
                         fila.Add("");
                     }
                 }
-
-                dataGridView5.Rows.Add(
-                    fila.ToArray()
-                );
+                dataGridView5.Rows.Add(fila.ToArray());
             }
 
-            dataGridView5.AutoSizeColumnsMode =
-                DataGridViewAutoSizeColumnsMode.AllCells;
+            foreach (DataGridViewColumn columna in dataGridView5.Columns)
+                columna.SortMode = DataGridViewColumnSortMode.NotSortable;
 
+            dataGridView5.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
             dataGridView5.Invalidate();
         }
         private void dataGridView5_CellContentClick(object sender, DataGridViewCellEventArgs e)
