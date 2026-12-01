@@ -22,6 +22,12 @@ namespace Compiladores
         private ConstruccionAFD afdActual;
         private AutomataLR0 lr0Actual;
 
+        private TablaAnalisisLR tablaLRActual;
+
+        private int ultimaColumnaAccion = 4;
+        private int primeraColumnaIrA = 5;
+        private int ultimaColumnaIrA = 8;
+
         public Form1()
         {
             InitializeComponent();
@@ -301,10 +307,31 @@ namespace Compiladores
         }
 
 
-        private void DataGridView5_Paint(object sender, PaintEventArgs e)
+        private void DataGridView5_Paint(
+      object sender,
+      PaintEventArgs e)
         {
-            DibujarEncabezadoGrupo(e.Graphics, 1, 4, "ACCIÓN");
-            DibujarEncabezadoGrupo(e.Graphics, 5, 8, "ir_A");
+            if (ultimaColumnaAccion >= 1)
+            {
+                DibujarEncabezadoGrupo(
+                    e.Graphics,
+                    1,
+                    ultimaColumnaAccion,
+                    "ACCIÓN"
+                );
+            }
+
+            if (primeraColumnaIrA >= 1 &&
+                ultimaColumnaIrA >=
+                primeraColumnaIrA)
+            {
+                DibujarEncabezadoGrupo(
+                    e.Graphics,
+                    primeraColumnaIrA,
+                    ultimaColumnaIrA,
+                    "ir_A"
+                );
+            }
         }
 
         private void DibujarEncabezadoGrupo(
@@ -566,13 +593,48 @@ namespace Compiladores
             }
         }
 
-        private void button2_Click(object sender, EventArgs e)
+        private void button2_Click(
+      object sender,
+      EventArgs e)
         {
+            // 1. Construir colección y autómata LR(0)
             lr0Actual = new AutomataLR0();
             lr0Actual.Construir();
 
             llenarTablaLR0(lr0Actual);
             mostrarEstadosLR0(lr0Actual);
+
+            // 2. Construir tabla de análisis sintáctico
+            tablaLRActual = new TablaAnalisisLR();
+            tablaLRActual.Construir(lr0Actual);
+
+            llenarTablaAnalisisLR(tablaLRActual);
+
+            // Comprobaciones
+            if (lr0Actual.Estados.Count != 51)
+            {
+                MessageBox.Show(
+                    "La colección LR(0) generó " +
+                    lr0Actual.Estados.Count +
+                    " estados; se esperaban 51.",
+                    "Advertencia",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+            }
+            else if (tablaLRActual.TieneConflictos)
+            {
+                MessageBox.Show(
+                    "Se encontraron conflictos:\n\n" +
+                    string.Join(
+                        "\n",
+                        tablaLRActual.Conflictos
+                    ),
+                    "Conflictos LR",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+            }
         }
 
 
@@ -608,6 +670,10 @@ namespace Compiladores
                 dataGridView4.Rows.Add(fila.ToArray());
             }
             dataGridView4.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
+
+            dataGridView5.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
+
+            dataGridView5.ColumnHeadersHeight = 60;
         }
 
         private void mostrarEstadosLR0(AutomataLR0 automata)
@@ -638,6 +704,105 @@ namespace Compiladores
             tabPage5.AutoScroll = true;
         }
 
+        private void llenarTablaAnalisisLR(
+    TablaAnalisisLR tabla)
+        {
+            dataGridView5.Columns.Clear();
+            dataGridView5.Rows.Clear();
+
+            dataGridView5.Columns.Add(
+                "Edo",
+                "Edo"
+            );
+
+            // ACCIÓN
+            for (int i = 0;
+                 i < tabla.Terminales.Count;
+                 i++)
+            {
+                dataGridView5.Columns.Add(
+                    "accion_" + i,
+                    tabla.Terminales[i]
+                );
+            }
+
+            ultimaColumnaAccion =
+                tabla.Terminales.Count;
+
+            // Ir_A
+            primeraColumnaIrA =
+                ultimaColumnaAccion + 1;
+
+            for (int i = 0;
+                 i < tabla.NoTerminales.Count;
+                 i++)
+            {
+                dataGridView5.Columns.Add(
+                    "ira_" + i,
+                    tabla.NoTerminales[i]
+                );
+            }
+
+            ultimaColumnaIrA =
+                primeraColumnaIrA +
+                tabla.NoTerminales.Count - 1;
+
+            // Estados 0 ... 50
+            for (int estado = 0;
+                 estado < lr0Actual.Estados.Count;
+                 estado++)
+            {
+                List<string> fila =
+                    new List<string>();
+
+                fila.Add(estado.ToString());
+
+                foreach (
+                    string terminal
+                    in tabla.Terminales)
+                {
+                    string accion =
+                        tabla.Accion[estado][terminal];
+
+                    // Error se representa vacío
+                    fila.Add(
+                        accion == "error"
+                            ? ""
+                            : accion
+                    );
+                }
+
+                foreach (
+                    string noTerminal
+                    in tabla.NoTerminales)
+                {
+                    int destino;
+
+                    if (tabla.IrA[estado]
+                        .TryGetValue(
+                            noTerminal,
+                            out destino))
+                    {
+                        fila.Add(
+                            destino.ToString()
+                        );
+                    }
+                    else
+                    {
+                        fila.Add("");
+                    }
+                }
+
+                dataGridView5.Rows.Add(
+                    fila.ToArray()
+                );
+            }
+
+            dataGridView5.AutoSizeColumnsMode =
+                DataGridViewAutoSizeColumnsMode.AllCells;
+
+            dataGridView5.Invalidate();
+        }
         private void dataGridView5_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
 
