@@ -334,6 +334,31 @@ namespace Compiladores
                         IrA[i][noTerminal] = destino;
                     }
                 }
+
+                // reducciones y aceptar
+                foreach (ElementoLR0 elemento in automata.Estados[i])
+                {
+                    bool completo = elemento.Punto == elemento.Produccion.Derecha.Count;
+
+                    if (!completo)
+                        continue;
+
+                    // programa' -> programa .
+                    if (elemento.Produccion.Numero == 0)
+                    {
+                        AsignarAccion(i, "$", "ac");
+                        continue;
+                    }
+
+                    string izquierda = elemento.Produccion.Izquierda;
+
+                    HashSet<string> siguientes = automata.Gramatica.Siguiente[izquierda];
+
+                    foreach (string terminal in siguientes)
+                    {
+                        AsignarAccion(i, terminal, "r" + elemento.Produccion.Numero);
+                    }
+                }
             }
         }
 
