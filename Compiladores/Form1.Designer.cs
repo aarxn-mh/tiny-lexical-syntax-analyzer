@@ -68,12 +68,12 @@ namespace Compiladores
             this.dataGridView4 = new System.Windows.Forms.DataGridView();
             this.button2 = new System.Windows.Forms.Button();
             this.tabPage6 = new System.Windows.Forms.TabPage();
+            this.textBox6 = new System.Windows.Forms.TextBox();
+            this.treeView1 = new System.Windows.Forms.TreeView();
+            this.button3 = new System.Windows.Forms.Button();
+            this.textBox5 = new System.Windows.Forms.TextBox();
             this.contextMenuStrip1 = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.object_eaa30f5a_03a4_4fb4_887a_de5d525fc523 = new System.Windows.Forms.TabControl();
-            this.textBox5 = new System.Windows.Forms.TextBox();
-            this.button3 = new System.Windows.Forms.Button();
-            this.treeView1 = new System.Windows.Forms.TreeView();
-            this.textBox6 = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView3)).BeginInit();
             this.tabControl1.SuspendLayout();
             this.tabPage1.SuspendLayout();
@@ -590,6 +590,44 @@ namespace Compiladores
             this.tabPage6.Text = "Análisis Léxico-Sintáctico";
             this.tabPage6.UseVisualStyleBackColor = true;
             // 
+            // textBox6
+            // 
+            this.textBox6.BackColor = System.Drawing.Color.White;
+            this.textBox6.Location = new System.Drawing.Point(505, 34);
+            this.textBox6.Name = "textBox6";
+            this.textBox6.ReadOnly = true;
+            this.textBox6.Size = new System.Drawing.Size(372, 31);
+            this.textBox6.TabIndex = 3;
+            this.textBox6.Text = "Árbol de analisis sintactico resultante";
+            this.textBox6.TextChanged += new System.EventHandler(this.textBox6_TextChanged);
+            // 
+            // treeView1
+            // 
+            this.treeView1.Location = new System.Drawing.Point(505, 71);
+            this.treeView1.Name = "treeView1";
+            this.treeView1.Size = new System.Drawing.Size(1377, 768);
+            this.treeView1.TabIndex = 2;
+            this.treeView1.AfterSelect += new System.Windows.Forms.TreeViewEventHandler(this.treeView1_AfterSelect);
+            // 
+            // button3
+            // 
+            this.button3.Location = new System.Drawing.Point(34, 56);
+            this.button3.Name = "button3";
+            this.button3.Size = new System.Drawing.Size(394, 39);
+            this.button3.TabIndex = 1;
+            this.button3.Text = "Análisis Léxico y Sintáctico";
+            this.button3.UseVisualStyleBackColor = true;
+            this.button3.Click += new System.EventHandler(this.button3_Click);
+            // 
+            // textBox5
+            // 
+            this.textBox5.Location = new System.Drawing.Point(20, 111);
+            this.textBox5.Multiline = true;
+            this.textBox5.Name = "textBox5";
+            this.textBox5.Size = new System.Drawing.Size(425, 728);
+            this.textBox5.TabIndex = 0;
+            this.textBox5.TextChanged += new System.EventHandler(this.textBox5_TextChanged);
+            // 
             // contextMenuStrip1
             // 
             this.contextMenuStrip1.ImageScalingSize = new System.Drawing.Size(24, 24);
@@ -604,44 +642,10 @@ namespace Compiladores
             this.object_eaa30f5a_03a4_4fb4_887a_de5d525fc523.Location = new System.Drawing.Point(14, 125);
             this.object_eaa30f5a_03a4_4fb4_887a_de5d525fc523.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.object_eaa30f5a_03a4_4fb4_887a_de5d525fc523.Name = "object_eaa30f5a_03a4_4fb4_887a_de5d525fc523";
+            this.object_eaa30f5a_03a4_4fb4_887a_de5d525fc523.SelectedIndex = 0;
             this.object_eaa30f5a_03a4_4fb4_887a_de5d525fc523.Size = new System.Drawing.Size(2115, 962);
             this.object_eaa30f5a_03a4_4fb4_887a_de5d525fc523.TabIndex = 29;
             this.object_eaa30f5a_03a4_4fb4_887a_de5d525fc523.Visible = false;
-            // 
-            // textBox5
-            // 
-            this.textBox5.Location = new System.Drawing.Point(20, 111);
-            this.textBox5.Multiline = true;
-            this.textBox5.Name = "textBox5";
-            this.textBox5.Size = new System.Drawing.Size(425, 728);
-            this.textBox5.TabIndex = 0;
-            // 
-            // button3
-            // 
-            this.button3.Location = new System.Drawing.Point(34, 56);
-            this.button3.Name = "button3";
-            this.button3.Size = new System.Drawing.Size(394, 39);
-            this.button3.TabIndex = 1;
-            this.button3.Text = "Análisis Léxico y Sintáctico";
-            this.button3.UseVisualStyleBackColor = true;
-            // 
-            // treeView1
-            // 
-            this.treeView1.Location = new System.Drawing.Point(505, 71);
-            this.treeView1.Name = "treeView1";
-            this.treeView1.Size = new System.Drawing.Size(1377, 768);
-            this.treeView1.TabIndex = 2;
-            // 
-            // textBox6
-            // 
-            this.textBox6.BackColor = System.Drawing.Color.White;
-            this.textBox6.Location = new System.Drawing.Point(505, 34);
-            this.textBox6.Name = "textBox6";
-            this.textBox6.ReadOnly = true;
-            this.textBox6.Size = new System.Drawing.Size(372, 31);
-            this.textBox6.TabIndex = 3;
-            this.textBox6.Text = "Árbol de analisis sintactico resultante";
-            this.textBox6.TextChanged += new System.EventHandler(this.textBox6_TextChanged);
             // 
             // Form1
             // 

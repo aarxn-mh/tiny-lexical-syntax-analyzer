@@ -3,9 +3,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-internal class TokenLexico { 
+internal class TokenLexico
+{
     public string Nombre, Lexema;
     public bool EsError;
+    public int Linea; // Linea del programa donde aparece el lexema
 }
 
 internal class AnalizadorLexico
@@ -22,10 +24,23 @@ internal class AnalizadorLexico
 
     private TokenLexico Error(string lexema, int pos, string src)
     {
-        return new TokenLexico {
+        return new TokenLexico
+        {
             Nombre = "ERROR",
-            Lexema = lexema, EsError = true 
+            Lexema = lexema,
+            EsError = true,
+            Linea = LineaDe(src, pos)
         };
+    }
+
+
+    // Numero de linea (empezando en 1) de la posicion pos dentro del programa
+    private static int LineaDe(string src, int pos)
+    {
+        int linea = 1;
+        for (int k = 0; k < pos && k < src.Length; k++)
+            if (src[k] == '\n') linea++;
+        return linea;
     }
 
     public bool Configurar(string erId, string erNum)
