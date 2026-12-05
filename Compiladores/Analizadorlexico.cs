@@ -33,8 +33,6 @@ internal class AnalizadorLexico
         };
     }
 
-
-    // Numero de linea (empezando en 1) de la posicion pos dentro del programa
     private static int LineaDe(string src, int pos)
     {
         int linea = 1;
@@ -67,16 +65,17 @@ internal class AnalizadorLexico
                 int j = i;
                 while (j < src.Length && EsCaracterPalabra(src[j])) 
                     j++;
+
                 // Obtenemos toda la palabra
                 string w = src.Substring(i, j - i);
 
                 if (identificador.Acepta(w))
                 {
-                    tokens.Add(new TokenLexico { Nombre = reservadas.Contains(w) ? w.ToUpper() : "IDENTIFICADOR", Lexema = w });
+                    tokens.Add(new TokenLexico { Nombre = reservadas.Contains(w) ? w.ToUpper() : "IDENTIFICADOR", Lexema = w, Linea = LineaDe(src, i) });
                 }
                 else if (numero.Acepta(w))
                 {
-                    tokens.Add(new TokenLexico { Nombre = "NUMERO", Lexema = w });
+                    tokens.Add(new TokenLexico { Nombre = "NUMERO", Lexema = w, Linea = LineaDe(src, i) });
                 }
                 else
                     tokens.Add(Error(w, i, src));
@@ -85,15 +84,15 @@ internal class AnalizadorLexico
             }
 
             if (c == ':' && i + 1 < src.Length && src[i + 1] == '=')
-            { 
-                tokens.Add(new TokenLexico { Nombre = ":=", Lexema = ":=" }); 
+            {
+                tokens.Add(new TokenLexico { Nombre = ":=", Lexema = ":=", Linea = LineaDe(src, i) });
                 i += 2; 
                 continue; 
             }
 
             if (simbolos.TryGetValue(c, out string n))
-            { 
-                tokens.Add(new TokenLexico { Nombre = n, Lexema = c.ToString() }); 
+            {
+                tokens.Add(new TokenLexico { Nombre = n, Lexema = c.ToString(), Linea = LineaDe(src, i) });
                 i++; 
                 continue; 
             }
