@@ -795,5 +795,99 @@ namespace Compiladores
             textBox5.Text = "Análisis léxico correcto (" + tokens.Count + " tokens, sin errores)." + Environment.NewLine + Environment.NewLine;
         }
 
+        private TreeNode analisisSintacticoLR(List<TokenLexico> tokens, out string error)
+        {
+            error = null;
+
+            Stack<int> pilaEstados = new Stack<int>();
+            Stack<TreeNode> pilaNodos = new Stack<TreeNode>();
+
+            pilaEstados.Push(0);
+            int p = 0; // apuntador al token actual
+
+            while (true)
+            {
+                int s = pilaEstados.Peek();
+
+                // Nombre del token en la gramática
+                string a = p < tokens.Count ? tokens[p].Nombre.ToLower() : "$";
+
+                string accion;
+                if (!tablaLRActual.Accion[s].TryGetValue(a, out accion))
+                    accion = "error";
+
+                if (accion.StartsWith("d"))
+                {
+                    // Desplazamiento: se apila el estado y una hoja con el terminal
+                    int destino = int.Parse(accion.Substring(1));
+                    pilaEstados.Push(destino);
+                    pilaNodos.Push(new TreeNode(textoTerminal(tokens[p])));
+                    p++;
+                }
+                else if (accion.StartsWith("r"))
+                {
+                    // Reducción: A -> β  (se sacan |β| elementos y se crea el nodo A con ellos como hijos)
+                    int numero = int.Parse(accion.Substring(1));
+                    Produccion prod = lr0Actual.Gramatica.Producciones[numero];
+
+                    int n = prod.Derecha.Count;
+                    TreeNode[] hijos = new TreeNode[n];
+
+                    for (int k = n - 1; k >= 0; k--)
+                    {
+                        pilaEstados.Pop();
+                        hijos[k] = pilaNodos.Pop();
+                    }
+
+                    TreeNode padre = new TreeNode(prod.Izquierda);
+                    padre.Nodes.AddRange(hijos);
+
+                    int irA;
+                    if (!tablaLRActual.IrA[pilaEstados.Peek()].TryGetValue(prod.Izquierda, out irA))
+                    {
+                        error = "No existe Ir_A[" + pilaEstados.Peek() + ", " + prod.Izquierda + "].";
+                        return null;
+                    }
+
+                    pilaEstados.Push(irA);
+                    pilaNodos.Push(padre);
+                }
+                else if (accion == "ac")
+                {
+                    return pilaNodos.Peek();
+                }
+                else
+                {
+                    // Error sintáctico
+                    List<string> esperados = tablaLRActual.Terminales
+                        .Where(t => tablaLRActual.Accion[s][t] != "error")
+                        .ToList();
+
+                    if (p < tokens.Count)
+                    {
+                        error = "Línea " + tokens[p].Linea + ": token inesperado \"" + tokens[p].Lexema + "\"";
+                    }
+                    else
+                    {
+                        int linea = tokens.Count > 0 ? tokens[tokens.Count - 1].Linea : 1;
+                        error = "Línea " + linea + ": fin del programa inesperado";
+                    }
+
+                    error += Environment.NewLine + "Se esperaba: " + string.Join("  ", esperados);
+                    return null;
+                }
+            }
+        }
+
+        // texto de una hoja del árbol: para identificador y número se muestra también el lexema
+        private string textoTerminal(TokenLexico token)
+        {
+            string simbolo = token.Nombre.ToLower();
+
+            if (simbolo == token.Lexema)
+                return simbolo;
+
+            return simbolo + " : " + token.Lexema;
+        }
     }
 }
