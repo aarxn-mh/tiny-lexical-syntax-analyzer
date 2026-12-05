@@ -793,6 +793,40 @@ namespace Compiladores
             }
 
             textBox5.Text = "Análisis léxico correcto (" + tokens.Count + " tokens, sin errores)." + Environment.NewLine + Environment.NewLine;
+
+            // 2. Análisis sintáctico 
+            if (lr0Actual == null || tablaLRActual == null)
+            {
+                lr0Actual = new AutomataLR0();
+                lr0Actual.Construir();
+
+                tablaLRActual = new TablaAnalisisLR();
+                tablaLRActual.Construir(lr0Actual);
+            }
+
+            if (tablaLRActual.TieneConflictos)
+            {
+                textBox5.AppendText("La tabla de análisis sintáctico tiene conflictos; no se puede analizar.");
+                return;
+            }
+
+            string errorSintactico;
+            TreeNode raiz = analisisSintacticoLR(tokens, out errorSintactico);
+
+            if (raiz == null)
+            {
+                textBox5.AppendText("ERROR DE ANÁLISIS SINTÁCTICO" + Environment.NewLine + Environment.NewLine + errorSintactico);
+                MessageBox.Show("Ocurrió un error de Análisis Sintáctico:\n\n" + errorSintactico, "Error sintáctico", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            textBox5.AppendText("Análisis sintáctico correcto: el programa fue aceptado.");
+
+            treeView1.BeginUpdate();
+            treeView1.Nodes.Add(raiz);
+            treeView1.ExpandAll();
+            treeView1.EndUpdate();
+            treeView1.TopNode = raiz;
         }
 
         private TreeNode analisisSintacticoLR(List<TokenLexico> tokens, out string error)
