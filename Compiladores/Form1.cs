@@ -744,9 +744,55 @@ namespace Compiladores
 
         }
 
+
         private void button3_Click(object sender, EventArgs e)
         {
+            textBox5.Clear();
+            treeView1.Nodes.Clear();
 
+            // Analisis lrxico (clasificación de tokens)
+            string erId = Regex.Replace(textBox3.Text, @"\s+", "");
+            string erNum = Regex.Replace(textBox4.Text, @"\s+", "");
+
+            if (erId == "" || erNum == "")
+            {
+                MessageBox.Show("Captura las ER de identificador y número (pestaña Programa TINY)", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(textBox2.Text))
+            {
+                MessageBox.Show("Captura el programa en lenguaje TINY (pestaña Programa TINY)", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            AnalizadorLexico analizador = new AnalizadorLexico();
+
+            if (!analizador.Configurar(erId, erNum))
+            {
+                MessageBox.Show("Alguna ER no es válida", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            List<TokenLexico> tokens = analizador.Clasificar(textBox2.Text);
+            List<TokenLexico> errores = tokens.Where(t => t.EsError).ToList();
+
+            if (errores.Count > 0)
+            {
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine("ERRORES LÉXICOS ENCONTRADOS: " + errores.Count);
+                sb.AppendLine();
+
+                foreach (TokenLexico t in errores)
+                    sb.AppendLine("Línea " + t.Linea + ": lexema no válido  \"" + t.Lexema + "\"");
+
+                textBox5.Text = sb.ToString();
+
+                MessageBox.Show("Se encontraron " + errores.Count + " error(es) léxico(s). No se realizará el análisis sintáctico.", "Error léxico", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            textBox5.Text = "Análisis léxico correcto (" + tokens.Count + " tokens, sin errores)." + Environment.NewLine + Environment.NewLine;
         }
 
     }
